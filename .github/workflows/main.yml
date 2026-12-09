@@ -9,15 +9,25 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-      - name: Fix Nullable Calls & Build APK
+      - name: Fix Nullable Lists & Build APK
         run: |
           GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
           cd "$(dirname "$GRADLEW_PATH")"
-          sed -i 's/\.included\./?.included?./g' \
-            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/screens/DeezerHomeLayout.kt \
-            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/screens/HomeScreen.kt \
-            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/viewmodel/LibraryViewModel.kt \
-            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/viewmodel/PlaylistViewModel.kt
+          python3 -c '
+          import re
+          files = [
+              "app/src/main/java/com/lostf1sh/pixelplayeross/presentation/screens/DeezerHomeLayout.kt",
+              "app/src/main/java/com/lostf1sh/pixelplayeross/presentation/screens/HomeScreen.kt",
+              "app/src/main/java/com/lostf1sh/pixelplayeross/presentation/viewmodel/LibraryViewModel.kt",
+              "app/src/main/java/com/lostf1sh/pixelplayeross/presentation/viewmodel/PlaylistViewModel.kt"
+          ]
+          for f in files:
+              with open(f, "r") as file:
+                  text = file.read()
+              text = re.sub(r"([a-zA-Z0-9_?]+)\.included\b", r"(\1?.included ?: emptyList())", text)
+              with open(f, "w") as file:
+                  file.write(text)
+          '
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Upload APK
