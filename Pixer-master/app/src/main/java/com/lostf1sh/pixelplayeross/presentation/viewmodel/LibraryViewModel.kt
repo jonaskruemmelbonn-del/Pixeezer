@@ -96,9 +96,15 @@ class LibraryViewModel @Inject constructor(
             } else {
                 val mixes = mutableListOf<com.lostf1sh.pixelplayeross.data.network.deezer.DeezerPlaylistDetailData>()
                 for (i in 1..12) {
-                    val mix = deezerRepository.getInspiredByMix(i)?.data
-                    if (mix != null) {
-                        mixes.add(mix.copy(id = "your_mix_$i"))
+                    runCatching {
+                        val mix = deezerRepository.getInspiredByMix(i)?.data
+                        if (mix != null) {
+                            mixes.add(mix.copy(id = "your_mix_$i"))
+                        }
+                    }.onFailure { e ->
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        // Gson can leave `included` null despite the Kotlin default; skip this mix.
+                        timber.log.Timber.w(e, "Skipping broken inspired-by mix $i")
                     }
                 }
                 _yourMixes.value = mixes
