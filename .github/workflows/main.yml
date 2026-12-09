@@ -9,10 +9,15 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-      - name: Build Debug APK
+      - name: Fix Nullable Calls & Build APK
         run: |
           GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
           cd "$(dirname "$GRADLEW_PATH")"
+          sed -i 's/\.included\./?.included?./g' \
+            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/screens/DeezerHomeLayout.kt \
+            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/screens/HomeScreen.kt \
+            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/viewmodel/LibraryViewModel.kt \
+            app/src/main/java/com/lostf1sh/pixelplayeross/presentation/viewmodel/PlaylistViewModel.kt
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Upload APK
@@ -20,4 +25,3 @@ jobs:
         with:
           name: Pixeezer-APK
           path: "**/app/build/outputs/apk/debug/*.apk"
-          
