@@ -24,7 +24,8 @@ jobs:
           for f in files:
               with open(f, "r") as file:
                   text = file.read()
-              text = re.sub(r"([a-zA-Z0-9_?]+)\.included\b", r"(\1?.included ?: emptyList())", text)
+              text = re.sub(r"([a-zA-Z0-9_?]+)\.included\??\.data\b", r"(\1?.included?.data ?: emptyList())", text)
+              text = re.sub(r"([a-zA-Z0-9_?]+)\.included\b(?!\?\.data)", r"(\1?.included ?: emptyList())", text)
               with open(f, "w") as file:
                   file.write(text)
           '
