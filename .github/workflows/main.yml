@@ -27,10 +27,10 @@ jobs:
           for f in files:
               with open(f, "r", encoding="utf-8") as file:
                   text = file.read()
-              # 1. Zuerst .included.data oder .included?.data sauber ersetzen
-              text = re.sub(r"([a-zA-Z0-9_?]+)\.included\??\.data\b", r"(\1?.included?.data ?: emptyList())", text)
-              # 2. Danach alle übrigen .included ersetzen (die nicht schon in Klammern stehen)
-              text = re.sub(r"([a-zA-Z0-9_?]+)\.included\b(?!\?\.data)", r"(\1?.included ?: emptyList())", text)
+              # Ersetzt var.included.data, var?.included.data, var?.included?.data
+              text = re.sub(r"\b([a-zA-Z0-9_]+)\??\.included\??\.data\b", r"(\1?.included?.data ?: emptyList())", text)
+              # Ersetzt alle restlichen var.included oder var?.included (falls nicht direkt danach .data folgt)
+              text = re.sub(r"\b([a-zA-Z0-9_]+)\??\.included\b(?!\??\.data)", r"(\1?.included ?: emptyList())", text)
               with open(f, "w", encoding="utf-8") as file:
                   file.write(text)
           EOF
