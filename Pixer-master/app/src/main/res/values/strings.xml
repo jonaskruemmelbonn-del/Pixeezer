@@ -5,6 +5,7 @@
     <string name="setcat_language_system">System default</string>
     <string name="setcat_language_french">Français</string>
     <string name="setcat_language_english">English</string>
+    <string name="setcat_language_german">Deutsch</string>
 
     <string name="retry">Retry</string>
     <string name="continue_action">Continue</string>
