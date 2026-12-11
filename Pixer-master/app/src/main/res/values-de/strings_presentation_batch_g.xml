@@ -177,7 +177,7 @@
     <string name="presentation_batch_g_artist_group_by_album_artist">Nach Albumkünstler gruppieren</string>
     <string name="presentation_batch_g_artist_group_by_album_artist_sub">Gruppiert den Künstler-Tab und Alben nach Albumkünstler, damit Gast- und Compilation-Künstler die Liste nicht überfüllen</string>
     <string name="presentation_batch_g_artist_info_title">Über die Erkennung mehrerer Künstler</string>
-    <string name="presentation_batch_g_artist_info_body">Pixer teilt Künstler-Tags anhand von Zeichen-Trennzeichen (/, ;, &amp;) und Worttrennern (feat., ft., vs., x). Worttrenner werden unabhängig von Groß- und Kleinschreibung erkannt.
+    <string name="presentation_batch_g_artist_info_body">Pixeezer teilt Künstler-Tags anhand von Zeichen-Trennzeichen (/, ;, &amp;) und Worttrennern (feat., ft., vs., x). Worttrenner werden unabhängig von Groß- und Kleinschreibung erkannt.
 
 „Künstler aus dem Titel extrahieren“ erkennt Muster wie (feat. Künstler) in Songtiteln.
 
@@ -199,8 +199,8 @@ Mit einem Backslash (\\) lassen sich Zeichen-Trennzeichen maskieren.</string>
     <string name="presentation_batch_g_artist_rescan_banner_body">Die Künstlereinstellungen wurden geändert. Scanne deine Mediathek erneut, um sie anzuwenden.</string>
     <string name="presentation_batch_g_artist_rescan_scanning">Scan läuft…</string>
     <string name="presentation_batch_g_artist_rescan">Neu scannen</string>
-    <string name="presentation_batch_g_topbar_beta_letter">β</string>
-    <string name="presentation_batch_g_topbar_beta">Pixer Beta</string>
+    <string name="presentation_batch_g_topbar_beta_letter">♪</string>
+    <string name="presentation_batch_g_topbar_beta">Pixeezer</string>
     <string name="presentation_batch_g_topbar_cd_changelog">Änderungsprotokoll</string>
     <string name="presentation_batch_g_topbar_cd_settings">Einstellungen</string>
     <string name="presentation_batch_g_lyrics_mode_synced">Synchronisiert</string>
@@ -273,7 +273,7 @@ Mit einem Backslash (\\) lassen sich Zeichen-Trennzeichen maskieren.</string>
     <string name="presentation_batch_g_presets_cd_pin">Anheften</string>
     <string name="presentation_batch_g_presets_cd_rename">Umbenennen</string>
     <string name="presentation_batch_g_presets_cd_delete">Löschen</string>
-    <string name="presentation_batch_g_beta_sheet_welcome_title">Willkommen bei Pixer %1$s</string>
+    <string name="presentation_batch_g_beta_sheet_welcome_title">Willkommen bei Pixeezer %1$s</string>
     <string name="presentation_batch_g_beta_sheet_welcome_body">Du verwendest einen Beta-Build, der Fehler, Abstürze oder experimentelle Funktionen enthalten kann. Hilf uns bei der Verbesserung, indem du Probleme meldest.</string>
     <string name="presentation_batch_g_beta_sheet_expect_title">Was dich erwartet</string>
     <string name="presentation_batch_g_beta_sheet_expect_1">Fehler, Abstürze oder unvollständige Funktionen können unerwartet auftreten.</string>
@@ -290,7 +290,7 @@ Mit einem Backslash (\\) lassen sich Zeichen-Trennzeichen maskieren.</string>
     <string name="presentation_batch_g_beta_sheet_report_summary">Eine kurze Checkliste, bevor du ein neues Issue eröffnest.</string>
     <string name="presentation_batch_g_beta_sheet_before_title">Bevor du ein Issue eröffnest</string>
     <string name="presentation_batch_g_beta_sheet_before_1">Durchsuche bestehende offene und geschlossene Issues, um Duplikate zu vermeiden.</string>
-    <string name="presentation_batch_g_beta_sheet_before_2">Aktualisiere auf die neueste Pixer-Version und prüfe, ob das Problem weiterhin auftritt.</string>
+    <string name="presentation_batch_g_beta_sheet_before_2">Aktualisiere auf die neueste Pixeezer-Version und prüfe, ob das Problem weiterhin auftritt.</string>
     <string name="presentation_batch_g_beta_sheet_before_3">Starte die App neu und prüfe, ob das Problem bestehen bleibt.</string>
     <string name="presentation_batch_g_beta_sheet_before_4">Versuche, es nachzustellen, und schreibe die genauen Schritte auf.</string>
     <string name="presentation_batch_g_beta_sheet_issue_type_title">Welche Art von Issue?</string>
@@ -308,7 +308,7 @@ Mit einem Backslash (\\) lassen sich Zeichen-Trennzeichen maskieren.</string>
     <string name="presentation_batch_g_beta_sheet_bug_screenshot">Screenshot / Video: falls vorhanden.</string>
     <string name="presentation_batch_g_beta_sheet_bug_logs">Logs / Stacktrace: falls vorhanden.</string>
     <string name="presentation_batch_g_beta_sheet_env_title">Umgebung</string>
-    <string name="presentation_batch_g_beta_sheet_env_version">Pixer-Version:</string>
+    <string name="presentation_batch_g_beta_sheet_env_version">Pixeezer-Version:</string>
     <string name="presentation_batch_g_beta_sheet_env_source">Installationsquelle: GitHub Release, Debug-Build, Nightly-Build usw.</string>
     <string name="presentation_batch_g_beta_sheet_env_android">Android-Version:</string>
     <string name="presentation_batch_g_beta_sheet_env_device">Gerätemodell:</string>
@@ -343,7 +343,7 @@ Mit einem Backslash (\\) lassen sich Zeichen-Trennzeichen maskieren.</string>
     <string name="presentation_batch_g_album_sel_queue_hint">Beim Einreihen und Abspielen wird die Reihenfolge deiner Auswahl beachtet.</string>
     <string name="presentation_batch_g_album_sel_limit">Limit: %1$d Alben pro Auswahl.</string>
     <string name="presentation_batch_g_album_sel_add_queue_play">Zur Warteschlange hinzufügen &amp; abspielen</string>
-    <string name="presentation_batch_g_app_name">Pixer</string>
+    <string name="presentation_batch_g_app_name">Pixeezer</string>
     <string name="presentation_batch_g_app_tagline">Deezer-Client</string>
     <string name="presentation_batch_g_brick_high">REKORD %1$d</string>
     <string name="presentation_batch_g_brick_cd_close">Schließen</string>
@@ -488,7 +488,7 @@ Mit einem Backslash (\\) lassen sich Zeichen-Trennzeichen maskieren.</string>
         <item>Mehrere Fehler behoben, die zu Abstürzen der App führten.</item>
     </string-array>
     <string-array name="presentation_batch_g_changelog_070_whats_new">
-        <item>Erste öffentliche FOSS-Version von Pixer.</item>
+        <item>Erste öffentliche FOSS-Version von Pixeezer.</item>
         <item>Enthält lokale Wiedergabe, Playlists, Favoriten, Songtexte, Hörstatistik, dynamisches Material-3-Design, Widgets sowie Sicherung und Wiederherstellung.</item>
         <item>Behält die Unterstützung für selbst gehostetes Navidrome/Subsonic und Jellyfin bei, dazu optionale LRCLIB-Songtexte und die Suche nach Deezer-Künstlerbildern.</item>
     </string-array>

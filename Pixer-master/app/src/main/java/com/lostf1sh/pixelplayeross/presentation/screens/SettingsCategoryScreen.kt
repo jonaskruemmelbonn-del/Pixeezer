@@ -147,6 +147,7 @@ import kotlinx.coroutines.launch
 import com.lostf1sh.pixelplayeross.R
 
 import com.lostf1sh.pixelplayeross.data.preferences.AppLanguage
+import com.lostf1sh.pixelplayeross.data.preferences.LauncherIcon
 import com.lostf1sh.pixelplayeross.data.preferences.AppThemeMode
 import com.lostf1sh.pixelplayeross.data.preferences.CollagePattern
 import com.lostf1sh.pixelplayeross.data.preferences.CarouselStyle
@@ -495,6 +496,21 @@ fun SettingsCategoryScreen(
                                     ),
                                     selectedKey = appLanguage,
                                     onSelectionChanged = { settingsViewModel.setAppLanguage(it) },
+                                    leadingIcon = { Icon(Icons.Outlined.Language, null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                            }
+
+                            val launcherIcon by settingsViewModel.launcherIcon.collectAsStateWithLifecycle()
+                            SettingsSubsection(title = stringResource(R.string.setcat_launcher_icon_section)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(R.string.setcat_launcher_icon_label),
+                                    description = stringResource(R.string.setcat_launcher_icon_desc),
+                                    options = mapOf(
+                                        LauncherIcon.DEFAULT to stringResource(R.string.setcat_launcher_icon_default),
+                                        LauncherIcon.DEEZER to stringResource(R.string.setcat_launcher_icon_deezer)
+                                    ),
+                                    selectedKey = launcherIcon,
+                                    onSelectionChanged = { settingsViewModel.setLauncherIcon(it) },
                                     leadingIcon = { Icon(Icons.Outlined.Language, null, tint = MaterialTheme.colorScheme.secondary) }
                                 )
                             }

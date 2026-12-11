@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+object LauncherIcon {
+    const val DEFAULT = "default"
+    const val DEEZER = "deezer"
+}
+
 @Singleton
 class ThemePreferencesRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
@@ -24,6 +29,18 @@ class ThemePreferencesRepository @Inject constructor(
         val ALBUM_ART_PALETTE_STYLE = stringPreferencesKey("album_art_palette_style_v1")
         val ALBUM_ART_COLOR_ACCURACY = intPreferencesKey("album_art_color_accuracy_v1")
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
+        val LAUNCHER_ICON = stringPreferencesKey("launcher_icon_v1")
+    }
+
+    val launcherIconFlow: Flow<String> = dataStore.data.map { preferences ->
+        preferences[Keys.LAUNCHER_ICON] ?: LauncherIcon.DEFAULT
+    }
+
+    suspend fun setLauncherIcon(icon: String) {
+        dataStore.edit { preferences ->
+            preferences[Keys.LAUNCHER_ICON] = icon
+        }
+        applyLauncherIcon(icon == LauncherIcon.DEEZER)
     }
 
     val appThemeModeFlow: Flow<String> = dataStore.data.map { preferences ->
@@ -51,7 +68,6 @@ class ThemePreferencesRepository @Inject constructor(
         dataStore.edit { preferences ->
             preferences[Keys.APP_THEME_MODE] = themeMode
         }
-        applyLauncherIcon(themeMode == AppThemeMode.DEEZER)
     }
 
     suspend fun initializeAppThemeMode(themeMode: String) {
@@ -60,7 +76,6 @@ class ThemePreferencesRepository @Inject constructor(
                 preferences[Keys.APP_THEME_MODE] = themeMode
             }
         }
-        applyLauncherIcon(themeMode == AppThemeMode.DEEZER)
     }
 
     private fun applyLauncherIcon(isDeezer: Boolean) {

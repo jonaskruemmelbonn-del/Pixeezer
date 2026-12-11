@@ -189,7 +189,7 @@
     <string name="setcat_trigger_crash_title">Test-Absturz auslösen</string>
     <string name="setcat_trigger_crash_subtitle">Simuliert einen Absturz, um das Absturzberichtssystem zu testen.</string>
     <string name="setcat_application">Anwendung</string>
-    <string name="setcat_about_pixelplayer_title">Über Pixer</string>
+    <string name="setcat_about_pixelplayer_title">Über Pixeezer</string>
     <string name="setcat_about_pixelplayer_subtitle">App-Version, Danksagungen und mehr.</string>
 
     <string name="backup_summary_none">Keine Bereiche ausgewählt.</string>
@@ -265,4 +265,9 @@
     <string name="cd_remove_from_history">Aus dem Verlauf entfernen</string>
     <string name="cd_clear_search">Suche löschen</string>
     <string name="backup_history_modules_line">%1$d Module · v%2$s · Schema v%3$d</string>
+    <string name="setcat_launcher_icon_section">App-Symbol</string>
+    <string name="setcat_launcher_icon_label">Startbildschirm-Symbol</string>
+    <string name="setcat_launcher_icon_desc">Wähle, welches Symbol die App auf dem Startbildschirm zeigt</string>
+    <string name="setcat_launcher_icon_default">Pixeezer</string>
+    <string name="setcat_launcher_icon_deezer">Deezer</string>
 </resources>

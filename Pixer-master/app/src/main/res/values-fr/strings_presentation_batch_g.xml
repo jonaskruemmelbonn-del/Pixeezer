@@ -177,7 +177,7 @@
     <string name="presentation_batch_g_artist_group_by_album_artist">Grouper par artiste de l\'album</string>
     <string name="presentation_batch_g_artist_group_by_album_artist_sub">Groupe l\'onglet Artistes et les albums par artiste de l\'album, pour que les artistes en featuring et de compilation n\'encombrent pas la liste</string>
     <string name="presentation_batch_g_artist_info_title">À propos de l\'analyse multi-artistes</string>
-    <string name="presentation_batch_g_artist_info_body">Pixer découpe les tags d\'artistes en utilisant des délimiteurs de caractères (/, ;, &amp;) et des délimiteurs de mots (feat., ft., vs., x). Les délimiteurs de mots sont recherchés sans distinction de casse.
+    <string name="presentation_batch_g_artist_info_body">Pixeezer découpe les tags d\'artistes en utilisant des délimiteurs de caractères (/, ;, &amp;) et des délimiteurs de mots (feat., ft., vs., x). Les délimiteurs de mots sont recherchés sans distinction de casse.
 
 \"Extraire les artistes du titre\" détecte les motifs comme (feat. Artiste) dans les titres de chansons.
 
@@ -199,8 +199,8 @@ La barre oblique inversée (\) peut être utilisée pour échapper les délimite
     <string name="presentation_batch_g_artist_rescan_banner_body">Les réglages des artistes ont changé. Rescanne ta bibliothèque pour les appliquer.</string>
     <string name="presentation_batch_g_artist_rescan_scanning">Analyse…</string>
     <string name="presentation_batch_g_artist_rescan">Rescanner</string>
-    <string name="presentation_batch_g_topbar_beta_letter">β</string>
-    <string name="presentation_batch_g_topbar_beta">Pixer Bêta</string>
+    <string name="presentation_batch_g_topbar_beta_letter">♪</string>
+    <string name="presentation_batch_g_topbar_beta">Pixeezer</string>
     <string name="presentation_batch_g_topbar_cd_changelog">Journal des modifications</string>
     <string name="presentation_batch_g_topbar_cd_settings">Paramètres</string>
     <string name="presentation_batch_g_lyrics_mode_synced">Synchronisées</string>
@@ -272,7 +272,7 @@ La barre oblique inversée (\) peut être utilisée pour échapper les délimite
     <string name="presentation_batch_g_presets_cd_pin">Épingler</string>
     <string name="presentation_batch_g_presets_cd_rename">Renommer</string>
     <string name="presentation_batch_g_presets_cd_delete">Supprimer</string>
-    <string name="presentation_batch_g_beta_sheet_welcome_title">Bienvenue sur Pixer %1$s</string>
+    <string name="presentation_batch_g_beta_sheet_welcome_title">Bienvenue sur Pixeezer %1$s</string>
     <string name="presentation_batch_g_beta_sheet_welcome_body">Tu utilises une version bêta qui peut contenir des bugs, des plantages ou des fonctionnalités expérimentales. Aide-nous à nous améliorer en signalant les problèmes.</string>
     <string name="presentation_batch_g_beta_sheet_expect_title">À quoi s\'attendre</string>
     <string name="presentation_batch_g_beta_sheet_expect_1">Des bugs, plantages ou fonctionnalités incomplètes peuvent survenir de manière inattendue.</string>
@@ -289,7 +289,7 @@ La barre oblique inversée (\) peut être utilisée pour échapper les délimite
     <string name="presentation_batch_g_beta_sheet_report_summary">Une checklist rapide avant d\'ouvrir une nouvelle issue.</string>
     <string name="presentation_batch_g_beta_sheet_before_title">Avant d\'ouvrir une issue</string>
     <string name="presentation_batch_g_beta_sheet_before_1">Recherche dans les issues ouvertes et fermées pour éviter les doublons.</string>
-    <string name="presentation_batch_g_beta_sheet_before_2">Mets à jour vers la dernière version de Pixer et confirme que le problème persiste.</string>
+    <string name="presentation_batch_g_beta_sheet_before_2">Mets à jour vers la dernière version de Pixeezer et confirme que le problème persiste.</string>
     <string name="presentation_batch_g_beta_sheet_before_3">Redémarre l\'application et confirme que le problème persiste.</string>
     <string name="presentation_batch_g_beta_sheet_before_4">Essaie de le reproduire et note les étapes exactes.</string>
     <string name="presentation_batch_g_beta_sheet_issue_type_title">Quel type de problème ?</string>
@@ -307,7 +307,7 @@ La barre oblique inversée (\) peut être utilisée pour échapper les délimite
     <string name="presentation_batch_g_beta_sheet_bug_screenshot">Capture d\'écran / vidéo : si disponible.</string>
     <string name="presentation_batch_g_beta_sheet_bug_logs">Logs / trace de pile : si disponible.</string>
     <string name="presentation_batch_g_beta_sheet_env_title">Environnement</string>
-    <string name="presentation_batch_g_beta_sheet_env_version">Version de Pixer :</string>
+    <string name="presentation_batch_g_beta_sheet_env_version">Version de Pixeezer :</string>
     <string name="presentation_batch_g_beta_sheet_env_source">Source d\'installation : Version GitHub, build de debug, build nightly, etc.</string>
     <string name="presentation_batch_g_beta_sheet_env_android">Version Android :</string>
     <string name="presentation_batch_g_beta_sheet_env_device">Modèle de l\'appareil :</string>
@@ -342,7 +342,7 @@ La barre oblique inversée (\) peut être utilisée pour échapper les délimite
     <string name="presentation_batch_g_album_sel_queue_hint">La file d\'attente + lecture respecte ton ordre de sélection.</string>
     <string name="presentation_batch_g_album_sel_limit">Limite : %1$d albums par sélection.</string>
     <string name="presentation_batch_g_album_sel_add_queue_play">Ajouter à la file &amp; lire</string>
-    <string name="presentation_batch_g_app_name">Pixer</string>
+    <string name="presentation_batch_g_app_name">Pixeezer</string>
     <string name="presentation_batch_g_app_tagline">Client Deezer</string>
     <string name="presentation_batch_g_brick_high">MEILLEUR %1$d</string>
     <string name="presentation_batch_g_brick_cd_close">Fermer</string>
@@ -487,7 +487,7 @@ La barre oblique inversée (\) peut être utilisée pour échapper les délimite
         <item>Correction de plusieurs bugs causant des plantages de l\'application.</item>
     </string-array>
     <string-array name="presentation_batch_g_changelog_070_whats_new">
-        <item>Première version FOSS publique de Pixer.</item>
+        <item>Première version FOSS publique de Pixeezer.</item>
         <item>Inclut la lecture locale, les playlists, les favoris, les paroles, les statistiques d\'écoute, le thème Material 3 dynamique, les widgets et la sauvegarde/restauration.</item>
         <item>Conserve le support Navidrome/Subsonic et Jellyfin auto-hébergés, plus les paroles LRCLIB optionnelles et la recherche de pochettes d\'artistes Deezer.</item>
     </string-array>

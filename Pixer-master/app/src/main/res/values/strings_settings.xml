@@ -189,7 +189,7 @@
     <string name="setcat_trigger_crash_title">Trigger Test Crash</string>
     <string name="setcat_trigger_crash_subtitle">Simulate a crash to test the crash reporting system.</string>
     <string name="setcat_application">Application</string>
-    <string name="setcat_about_pixelplayer_title">About Pixer</string>
+    <string name="setcat_about_pixelplayer_title">About Pixeezer</string>
     <string name="setcat_about_pixelplayer_subtitle">App version, credits, and more.</string>
 
     <string name="backup_summary_none">No sections selected.</string>
@@ -265,4 +265,9 @@
     <string name="cd_remove_from_history">Remove from history</string>
     <string name="cd_clear_search">Clear search</string>
     <string name="backup_history_modules_line">%1$d modules · v%2$s · schema v%3$d</string>
+    <string name="setcat_launcher_icon_section">App icon</string>
+    <string name="setcat_launcher_icon_label">Launcher icon</string>
+    <string name="setcat_launcher_icon_desc">Choose which icon the app shows on your home screen</string>
+    <string name="setcat_launcher_icon_default">Pixeezer</string>
+    <string name="setcat_launcher_icon_deezer">Deezer</string>
 </resources>

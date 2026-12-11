@@ -181,7 +181,7 @@
     <string name="setcat_trigger_crash_title">Déclencher un plantage de test</string>
     <string name="setcat_trigger_crash_subtitle">Simule un plantage pour tester le système de rapport de plantage.</string>
     <string name="setcat_application">Application</string>
-    <string name="setcat_about_pixelplayer_title">À propos de Pixer</string>
+    <string name="setcat_about_pixelplayer_title">À propos de Pixeezer</string>
     <string name="setcat_about_pixelplayer_subtitle">Version de l\'application, crédits, et plus.</string>
 
     <string name="backup_summary_none">Aucune section sélectionnée.</string>
@@ -256,4 +256,9 @@
     <string name="cd_remove_from_history">Retirer de l\'historique</string>
     <string name="cd_clear_search">Effacer la recherche</string>
     <string name="backup_history_modules_line">%1$d modules · v%2$s · schéma v%3$d</string>
+    <string name="setcat_launcher_icon_section">Icône de l\'application</string>
+    <string name="setcat_launcher_icon_label">Icône du lanceur</string>
+    <string name="setcat_launcher_icon_desc">Choisis l\'icône affichée sur l\'écran d\'accueil</string>
+    <string name="setcat_launcher_icon_default">Pixeezer</string>
+    <string name="setcat_launcher_icon_deezer">Deezer</string>
 </resources>

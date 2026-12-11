@@ -5,6 +5,7 @@
     <string name="setcat_language_system">Langue du système</string>
     <string name="setcat_language_french">Français</string>
     <string name="setcat_language_english">Anglais</string>
+    <string name="setcat_language_german">Deutsch</string>
 
     <string name="retry">Réessayer</string>
     <string name="continue_action">Continuer</string>
@@ -91,7 +92,7 @@
     <string name="content_desc_album_art_of_format">Pochette de l\'album de %1$s</string>
     <string name="content_desc_album_placeholder_format">Espace réservé %1$s</string>
     <string name="update_dialog_title">Mise à jour disponible</string>
-    <string name="update_dialog_body_format">Une nouvelle version de Pixer (%1$s) est disponible sur GitHub.</string>
+    <string name="update_dialog_body_format">Une nouvelle version de Pixeezer (%1$s) est disponible sur GitHub.</string>
     <string name="update_dialog_whats_new_format">Nouveautés :\n%1$s</string>
     <string name="update_dialog_default_notes">Corrections de bugs et améliorations.</string>
     <string name="update_dialog_update_button">Mettre à jour</string>
@@ -145,13 +146,13 @@
     <string name="content_desc_flow_artwork">Pochette du Flow</string>
     <string name="content_desc_pinned">Épinglé</string>
 
-    <string name="app_name">Pixer</string>
+    <string name="app_name">Pixeezer</string>
     <string name="app_name_change_title">Changement de nom de l\'application</string>
-    <string name="app_name_change_message">Cette application s\'appelle maintenant Pixer. Continue d\'en profiter !</string>
+    <string name="app_name_change_message">Cette application s\'appelle maintenant Pixeezer. Continue d\'en profiter !</string>
     <string name="do_not_show_again">Ne plus afficher</string>
     <string name="dismiss">Ignorer</string>
     <string name="all_files_access_title">Permission spéciale requise</string>
-    <string name="all_files_access_description">Pour modifier les métadonnées des titres (fichiers .mp3), Pixer a besoin d\'un accès spécial à tous les fichiers. Cela nous permet de modifier directement les tags des pistes. Merci d\'accorder cette permission sur l\'écran suivant pour activer l\'édition des métadonnées.</string>
+    <string name="all_files_access_description">Pour modifier les métadonnées des titres (fichiers .mp3), Pixeezer a besoin d\'un accès spécial à tous les fichiers. Cela nous permet de modifier directement les tags des pistes. Merci d\'accorder cette permission sur l\'écran suivant pour activer l\'édition des métadonnées.</string>
     <string name="grant_permission_button">Accorder la permission</string>
     <string name="all_files_access_setting">Accès à tous les fichiers</string>
     <string name="error">Erreur</string>

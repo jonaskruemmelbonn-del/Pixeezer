@@ -92,7 +92,7 @@
     <string name="content_desc_album_art_of_format">Albumcover von %1$s</string>
     <string name="content_desc_album_placeholder_format">Platzhalter für %1$s</string>
     <string name="update_dialog_title">Update verfügbar</string>
-    <string name="update_dialog_body_format">Eine neue Version von Pixer (%1$s) ist auf GitHub verfügbar.</string>
+    <string name="update_dialog_body_format">Eine neue Version von Pixeezer (%1$s) ist auf GitHub verfügbar.</string>
     <string name="update_dialog_whats_new_format">Neuigkeiten:\n%1$s</string>
     <string name="update_dialog_default_notes">Fehlerbehebungen und Verbesserungen.</string>
     <string name="update_dialog_update_button">Aktualisieren</string>
@@ -146,13 +146,13 @@
     <string name="content_desc_flow_artwork">Flow-Cover</string>
     <string name="content_desc_pinned">Angeheftet</string>
 
-    <string name="app_name">Pixer</string>
+    <string name="app_name">Pixeezer</string>
     <string name="app_name_change_title">App-Namensänderung</string>
-    <string name="app_name_change_message">Diese App heißt jetzt Pixer. Weiter geht’s mit der Musik!</string>
+    <string name="app_name_change_message">Diese App heißt jetzt Pixeezer. Weiter geht’s mit der Musik!</string>
     <string name="do_not_show_again">Nicht mehr anzeigen</string>
     <string name="dismiss">Verwerfen</string>
     <string name="all_files_access_title">Sonderberechtigung erforderlich</string>
-    <string name="all_files_access_description">Um die Metadaten von Songs (.mp3-Dateien) zu bearbeiten, benötigt Pixer Sonderzugriff auf alle Dateien. Damit können wir die Tags direkt ändern. Bitte erteile diese Berechtigung auf dem nächsten Bildschirm, um die Metadatenbearbeitung zu aktivieren.</string>
+    <string name="all_files_access_description">Um die Metadaten von Songs (.mp3-Dateien) zu bearbeiten, benötigt Pixeezer Sonderzugriff auf alle Dateien. Damit können wir die Tags direkt ändern. Bitte erteile diese Berechtigung auf dem nächsten Bildschirm, um die Metadatenbearbeitung zu aktivieren.</string>
     <string name="grant_permission_button">Berechtigung erteilen</string>
     <string name="all_files_access_setting">Zugriff auf alle Dateien</string>
     <string name="error">Fehler</string>

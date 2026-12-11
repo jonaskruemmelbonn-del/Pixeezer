@@ -18,6 +18,7 @@ import com.lostf1sh.pixelplayeross.data.preferences.AlbumArtColorAccuracy
 import com.lostf1sh.pixelplayeross.data.preferences.AlbumArtPaletteStyle
 import com.lostf1sh.pixelplayeross.data.preferences.CollagePattern
 import com.lostf1sh.pixelplayeross.data.preferences.FullPlayerLoadingTweaks
+import com.lostf1sh.pixelplayeross.data.preferences.LauncherIcon
 import com.lostf1sh.pixelplayeross.data.preferences.ThemePreferencesRepository
 import com.lostf1sh.pixelplayeross.data.repository.LyricsRepository
 import com.lostf1sh.pixelplayeross.data.repository.MusicRepository
@@ -65,7 +66,7 @@ data class SettingsUiState(
     val lyricsSourcePreference: LyricsSourcePreference = LyricsSourcePreference.EMBEDDED_FIRST,
     val autoScanLrcFiles: Boolean = false,
     val externalLyricsEnabled: Boolean = false,
-    val wordSyncLyricsEnabled: Boolean = false,
+    val wordSyncLyricsEnabled: Boolean = true,
     val externalArtistImagesEnabled: Boolean = false,
     val blockedDirectories: Set<String> = emptySet(),
     val appRebrandDialogShown: Boolean = false,
@@ -170,6 +171,15 @@ class SettingsViewModel @Inject constructor(
             "en" -> AppLanguage.ENGLISH
             "de" -> AppLanguage.GERMAN
             else -> AppLanguage.SYSTEM
+        }
+    }
+
+    val launcherIcon: StateFlow<String> = themePreferencesRepository.launcherIconFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LauncherIcon.DEFAULT)
+
+    fun setLauncherIcon(icon: String) {
+        viewModelScope.launch {
+            themePreferencesRepository.setLauncherIcon(icon)
         }
     }
 
