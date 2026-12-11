@@ -3,13 +3,38 @@ package com.lostf1sh.pixelplayeross.data.repository
 import com.lostf1sh.pixelplayeross.data.model.Lyrics
 import com.lostf1sh.pixelplayeross.data.model.LyricsSourcePreference
 import com.lostf1sh.pixelplayeross.data.model.Song
+import com.lostf1sh.pixelplayeross.data.model.SyncedLine
+import com.lostf1sh.pixelplayeross.data.network.lyrics.BetterLyricsClient
+import com.lostf1sh.pixelplayeross.data.network.lyrics.LrcLibApiService
+import com.lostf1sh.pixelplayeross.data.preferences.UserPreferencesRepository
+import com.lostf1sh.pixelplayeross.utils.LyricsUtils
+import com.lostf1sh.pixelplayeross.utils.TtmlLyricsParser
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 
+/**
+ * Resolves lyrics in this order (first hit wins):
+ *  1. Word-synced lyrics from Better Lyrics (only if the user enabled it)
+ *  2. Line-synced lyrics from Deezer (for Deezer tracks)
+ *  3. LRCLIB (only if the user enabled online lyrics); a synced LRCLIB result beats unsynced Deezer text
+ */
 @Singleton
 class LyricsRepositoryImpl @Inject constructor(
-    private val deezerRepository: DeezerRepository
+    private val deezerRepository: DeezerRepository,
+    private val betterLyricsClient: BetterLyricsClient,
+    private val lrcLibApiService: LrcLibApiService,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : LyricsRepository {
+
+    private data class CacheEntry(val lyrics: Lyrics?, val createdAtMs: Long)
+
+    // Remembers results per song and per settings combination, so replaying a song never asks the servers again.
+    private val cache = ConcurrentHashMap<String, CacheEntry>()
+
     override suspend fun getStoredLyrics(song: Song): Pair<Lyrics, String>? = null
 
     override suspend fun getLyrics(
@@ -17,61 +42,195 @@ class LyricsRepositoryImpl @Inject constructor(
         sourcePreference: LyricsSourcePreference,
         forceRefresh: Boolean
     ): Lyrics? {
-        if (song.contentUriString.startsWith("deezer://")) {
-            val trackId = song.id
-            val response = deezerRepository.getLyrics(trackId)
-            val items = response?.data?.attributes?.items
-            
-            if (items != null && items.isNotEmpty()) {
-                val plainLyricsList = mutableListOf<String>()
-                val syncedLyricsList = mutableListOf<com.lostf1sh.pixelplayeross.data.model.SyncedLine>()
-                
-                items.forEach { item ->
-                    val line = item.line ?: ""
-                    plainLyricsList.add(line)
-                    
-                    val millisecondsStr = item.milliseconds
-                    if (!millisecondsStr.isNullOrBlank()) {
-                        val time = millisecondsStr.toIntOrNull() ?: 0
-                        syncedLyricsList.add(com.lostf1sh.pixelplayeross.data.model.SyncedLine(time = time, line = line))
-                    }
-                }
-                
-                return Lyrics(
-                    plain = plainLyricsList.ifEmpty { null },
-                    synced = syncedLyricsList.ifEmpty { null },
-                    areFromRemote = true
-                )
+        val wordSyncEnabled = userPreferencesRepository.wordSyncLyricsEnabledFlow.first()
+        val externalEnabled = userPreferencesRepository.externalLyricsEnabledFlow.first()
+        val key = "${song.id}|w=$wordSyncEnabled|e=$externalEnabled"
+
+        if (!forceRefresh) {
+            cache[key]?.let { entry ->
+                val fresh = entry.lyrics != null ||
+                    System.currentTimeMillis() - entry.createdAtMs < MISS_CACHE_MS
+                if (fresh) return entry.lyrics
             }
+        }
+
+        val lyrics = resolveLyrics(song, wordSyncEnabled, externalEnabled)
+        if (cache.size >= MAX_CACHE_ENTRIES) cache.clear()
+        cache[key] = CacheEntry(lyrics, System.currentTimeMillis())
+        return lyrics
+    }
+
+    private suspend fun resolveLyrics(
+        song: Song,
+        wordSyncEnabled: Boolean,
+        externalEnabled: Boolean
+    ): Lyrics? {
+        // 1. Word-by-word timing wins whenever it is available.
+        if (wordSyncEnabled) {
+            fetchWordSynced(song)?.let { return it }
+        }
+
+        // 2. Deezer's own line-synced lyrics.
+        val deezer = if (song.contentUriString.startsWith("deezer://")) fetchDeezerLyrics(song) else null
+        if (deezer != null && deezer.hasSynced()) return deezer
+
+        // 3. LRCLIB as the last line-synced source.
+        val lrcLib = if (externalEnabled) fetchLrcLib(song) else null
+        return when {
+            lrcLib != null && lrcLib.hasSynced() -> lrcLib
+            deezer != null -> deezer
+            else -> lrcLib
+        }
+    }
+
+    // ---- Better Lyrics (word-synced) ----------------------------------------------------------
+
+    private suspend fun fetchWordSynced(song: Song): Lyrics? {
+        val artist = primaryArtist(song)
+        val album = song.album
+        val durationSeconds = (song.duration / 1000L).toInt()
+
+        val titles = linkedSetOf(song.title.trim(), cleanTitle(song.title)).filter { it.isNotBlank() }
+        for (title in titles) {
+            val ttml = attempt { betterLyricsClient.fetchTtml(title, artist, album, durationSeconds) } ?: continue
+            val lyrics = TtmlLyricsParser.parse(ttml) ?: continue
+            // A timeline that runs far past the song means a different version; don't use it.
+            if (lyrics.fitsDuration(song.duration)) return lyrics
         }
         return null
     }
+
+    // ---- Deezer (line-synced) -----------------------------------------------------------------
+
+    private suspend fun fetchDeezerLyrics(song: Song): Lyrics? {
+        val response = attempt { deezerRepository.getLyrics(song.id) }
+        val items = response?.data?.attributes?.items
+        if (items.isNullOrEmpty()) return null
+
+        val plainLyricsList = mutableListOf<String>()
+        val syncedLyricsList = mutableListOf<SyncedLine>()
+
+        items.forEach { item ->
+            val line = item.line ?: ""
+            plainLyricsList.add(line)
+
+            val millisecondsStr = item.milliseconds
+            if (!millisecondsStr.isNullOrBlank()) {
+                val time = millisecondsStr.toIntOrNull() ?: 0
+                syncedLyricsList.add(SyncedLine(time = time, line = line))
+            }
+        }
+
+        return Lyrics(
+            plain = plainLyricsList.ifEmpty { null },
+            synced = syncedLyricsList.ifEmpty { null },
+            areFromRemote = true
+        )
+    }
+
+    // ---- LRCLIB (line-synced) -----------------------------------------------------------------
+
+    private suspend fun fetchLrcLib(song: Song): Lyrics? {
+        val title = cleanTitle(song.title).ifBlank { song.title.trim() }
+        val artist = primaryArtist(song)
+        if (title.isBlank()) return null
+        val durationSeconds = (song.duration / 1000L).toInt()
+
+        val exact = attempt { lrcLibApiService.getLyrics(title, artist, song.album, durationSeconds) }
+        val record = exact ?: attempt {
+            lrcLibApiService.searchLyrics(trackName = title, artistName = artist.ifBlank { null })
+        }?.filter { !it.syncedLyrics.isNullOrBlank() && abs(it.duration - durationSeconds) <= SEARCH_DURATION_TOLERANCE_S }
+            ?.minByOrNull { abs(it.duration - durationSeconds) }
+
+        val raw = record?.syncedLyrics?.takeIf { it.isNotBlank() }
+            ?: record?.plainLyrics?.takeIf { it.isNotBlank() }
+            ?: return null
+
+        val parsed = LyricsUtils.parseLyrics(raw)
+        if (parsed.synced.isNullOrEmpty() && parsed.plain.isNullOrEmpty()) return null
+        return parsed.copy(areFromRemote = true)
+    }
+
+    // ---- helpers ------------------------------------------------------------------------------
+
+    private fun primaryArtist(song: Song): String =
+        song.artists.firstOrNull { it.name.isNotBlank() }?.name?.trim()
+            ?: song.artist.trim()
+
+    /** Removes "(feat. X)", "(Remastered 2011)", "- Radio Edit" and similar decorations. */
+    private fun cleanTitle(title: String): String =
+        title
+            .replace(TITLE_BRACKETS, "")
+            .replace(TITLE_SUFFIX, "")
+            .trim()
+
+    private fun Lyrics.hasSynced(): Boolean = !synced.isNullOrEmpty()
+
+    private fun Lyrics.fitsDuration(durationMs: Long): Boolean {
+        if (durationMs <= 0L) return true
+        val lastLine = synced?.lastOrNull() ?: return true
+        return lastLine.time <= durationMs + DURATION_TOLERANCE_MS
+    }
+
+    /** Runs a network call; any failure except cancellation counts as "nothing found". */
+    private suspend fun <T> attempt(block: suspend () -> T?): T? =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
+    // ---- unchanged parts of the interface -----------------------------------------------------
 
     override suspend fun fetchFromRemote(song: Song): Result<Pair<Lyrics, String>> {
         val lyrics = getLyrics(song, LyricsSourcePreference.API_FIRST, true)
         return if (lyrics != null) {
             Result.success(lyrics to (lyrics.plain?.joinToString("\n") ?: ""))
         } else {
-            Result.failure(NoLyricsFoundException("No lyrics found on Deezer"))
+            Result.failure(NoLyricsFoundException("No lyrics found"))
         }
     }
 
-    override suspend fun searchRemote(song: Song): Result<Pair<String, List<LyricsSearchResult>>> = 
+    override suspend fun searchRemote(song: Song): Result<Pair<String, List<LyricsSearchResult>>> =
         Result.failure(Exception("Not implemented"))
 
-    override suspend fun searchRemoteByQuery(title: String, artist: String?): Result<Pair<String, List<LyricsSearchResult>>> = 
+    override suspend fun searchRemoteByQuery(title: String, artist: String?): Result<Pair<String, List<LyricsSearchResult>>> =
         Result.failure(Exception("Not implemented"))
 
     override suspend fun updateLyrics(songId: Long, lyricsContent: String) { }
 
-    override suspend fun resetLyrics(songId: Long) { }
+    override suspend fun resetLyrics(songId: Long) {
+        cache.keys.removeAll { it.startsWith("$songId|") }
+    }
 
-    override suspend fun resetAllLyrics() { }
+    override suspend fun resetAllLyrics() {
+        cache.clear()
+    }
 
-    override fun clearCache() { }
+    override fun clearCache() {
+        cache.clear()
+    }
 
     override suspend fun scanAndAssignLocalLrcFiles(
         songs: List<Song>,
         onProgress: suspend (current: Int, total: Int) -> Unit
     ): Int = 0
+
+    private companion object {
+        const val MISS_CACHE_MS = 20 * 60 * 1000L
+        const val MAX_CACHE_ENTRIES = 200
+        const val DURATION_TOLERANCE_MS = 20_000L
+        const val SEARCH_DURATION_TOLERANCE_S = 3.0
+
+        val TITLE_BRACKETS = Regex(
+            """\s*[(\[][^)\]]*\b(?:feat\.?|ft\.?|featuring|with|remaster(?:ed)?|version|edit|mono|stereo|deluxe|bonus)\b[^)\]]*[)\]]""",
+            RegexOption.IGNORE_CASE
+        )
+        val TITLE_SUFFIX = Regex(
+            """\s+-\s+(?:\d{4}\s+)?(?:remaster(?:ed)?|.*\bversion\b|.*\bedit\b|mono|stereo).*$""",
+            RegexOption.IGNORE_CASE
+        )
+    }
 }

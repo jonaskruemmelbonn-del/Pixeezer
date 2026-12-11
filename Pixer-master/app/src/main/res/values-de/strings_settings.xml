@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Main settings screen -->
+    <string name="settings_top_bar_title">Einstellungen</string>
+    <string name="settings_accounts_row_title">Konten</string>
+    <string name="settings_accounts_row_subtitle">Navidrome- und Jellyfin-Dienste verwalten</string>
+
+    <!-- SettingsCategory enum (grid) -->
+    <string name="settings_category_library_title">Musikverwaltung</string>
+    <string name="settings_category_library_subtitle">Ordner verwalten, Mediathek aktualisieren, Analyseoptionen</string>
+    <string name="settings_category_appearance_title">Darstellung</string>
+    <string name="settings_category_appearance_subtitle">Designs, Layout und visuelle Stile</string>
+    <string name="settings_category_playback_title">Wiedergabe</string>
+    <string name="settings_category_playback_subtitle">Audioverhalten, Crossfade und Hintergrundwiedergabe</string>
+    <string name="settings_category_behavior_title">Verhalten</string>
+    <string name="settings_category_behavior_subtitle">Gesten, Haptik und Navigationsverhalten</string>
+    <string name="settings_category_backup_title">Sicherung &amp; Wiederherstellung</string>
+    <string name="settings_category_backup_subtitle">Exportiere und stelle deine persönlichen App-Daten wieder her</string>
+    <string name="settings_category_developer_title">Entwickleroptionen</string>
+    <string name="settings_category_developer_subtitle">Experimentelle Funktionen und Fehlersuche</string>
+    <string name="settings_category_equalizer_title">Equalizer</string>
+    <string name="settings_category_equalizer_subtitle">Audiofrequenzen und Presets anpassen</string>
+    <string name="settings_category_device_capabilities_title">Gerätefähigkeiten</string>
+    <string name="settings_category_device_capabilities_subtitle">Audiospezifikationen, Codecs und Decoder-Infos</string>
+    <string name="settings_category_about_title">Über</string>
+    <string name="settings_category_about_subtitle">App-Infos, Version und Danksagungen</string>
+
+    <!-- Common toggles / labels used in ThemeSelectorItem maps -->
+    <string name="label_on">An</string>
+    <string name="label_off">Aus</string>
+    <string name="label_enabled">Aktiviert</string>
+    <string name="label_disabled">Deaktiviert</string>
+    <string name="cd_open">Öffnen</string>
+    <string name="cd_select_all">Alle auswählen</string>
+    <string name="cd_clear_selection">Auswahl aufheben</string>
+    <string name="cd_close_notice">Hinweis schließen</string>
+
+    <!-- Library category -->
+    <string name="setcat_library_structure">Mediathek-Struktur</string>
+    <string name="setcat_excluded_directories_title">Ausgeschlossene Verzeichnisse</string>
+    <string name="setcat_excluded_directories_subtitle">Ordner hier werden beim Scannen deiner Mediathek übersprungen.</string>
+    <string name="setcat_artists_title">Künstler</string>
+    <string name="setcat_artists_subtitle">Optionen zur Erkennung und Organisation mehrerer Künstler.</string>
+    <string name="setcat_filtering">Filter</string>
+    <string name="setcat_min_song_duration">Minimale Songdauer</string>
+    <string name="setcat_min_tracks_per_album">Minimale Titelanzahl pro Album</string>
+    <string name="setcat_album_art_cache_limit">Limit für den Albumcover-Cache</string>
+    <string name="setcat_album_art_cache_limit_desc">Maximale Cachegröße, bevor die ältesten Bilder automatisch gelöscht werden</string>
+    <string name="setcat_sync_scanning">Synchronisierung und Scannen</string>
+    <string name="setcat_sync_full_rescan_label">Vollständiger Scan läuft</string>
+    <string name="toast_library_sync_finished">Mediathek-Synchronisierung abgeschlossen</string>
+    <string name="toast_full_rescan_started">Vollständiger Scan gestartet…</string>
+    <string name="setcat_auto_scan_lrc_title">.lrc-Dateien automatisch scannen</string>
+    <string name="setcat_auto_scan_lrc_subtitle">.lrc-Dateien im selben Ordner werden bei der Mediathek-Synchronisierung automatisch gescannt und zugeordnet.</string>
+    <string name="setcat_online_services">Optionale Online-Dienste</string>
+    <string name="setcat_external_lyrics_title">Online-Songtexte von LRCLIB</string>
+    <string name="setcat_external_lyrics_subtitle">Erlaubt Suchen und manuelles Abrufen von lrclib.net, wenn Songtexte lokal fehlen.</string>
+    <string name="setcat_word_sync_lyrics_title">Wortsynchrone Songtexte (BetterLyrics)</string>
+    <string name="setcat_word_sync_lyrics_subtitle">Bevorzugt Songtexte mit Wort-für-Wort-Zeiten vom BetterLyrics-Server. Titel, Künstler, Album und Länge des Songs werden dorthin gesendet. Fällt auf zeilensynchrone Songtexte zurück.</string>
+    <string name="setcat_external_artist_images_title">Künstlerbilder von Deezer</string>
+    <string name="setcat_external_artist_images_subtitle">Erlaubt, fehlende Künstlerbilder von Deezer abzurufen und lokal zu speichern.</string>
+    <string name="setcat_lyrics_management">Songtext-Verwaltung</string>
+    <string name="setcat_lyrics_source_priority_label">Priorität der Songtext-Quellen</string>
+    <string name="setcat_lyrics_source_priority_desc">Wähle, welche Quelle beim Abrufen von Songtexten zuerst verwendet wird.</string>
+    <string name="setcat_lyrics_embedded_first">Eingebettete zuerst</string>
+    <string name="setcat_lyrics_online_first">Online zuerst</string>
+    <string name="setcat_lyrics_local_first">Lokale (.lrc) zuerst</string>
+    <string name="setcat_reset_imported_lyrics_title">Importierte Songtexte zurücksetzen</string>
+    <string name="setcat_reset_imported_lyrics_subtitle">Entfernt alle importierten Songtexte aus der Datenbank.</string>
+
+    <!-- Appearance -->
+    <string name="setcat_global_theme">Globales Design</string>
+    <string name="setcat_app_theme_label">App-Design</string>
+    <string name="setcat_app_theme_desc">Wechsle zwischen hell, dunkel oder der Systemeinstellung.</string>
+    <string name="setcat_theme_light">Helles Design</string>
+    <string name="setcat_theme_dark">Dunkles Design</string>
+    <string name="setcat_theme_follow_system">System folgen</string>
+    <string name="setcat_theme_deezer">Deezer</string>
+    <string name="setcat_smooth_corners_title">Weiche Ecken verwenden</string>
+    <string name="setcat_smooth_corners_subtitle">Komplexe Eckenformen verbessern die Optik, können aber auf schwächeren Geräten die Leistung beeinträchtigen</string>
+    <string name="setcat_now_playing">Aktuelle Wiedergabe</string>
+    <string name="setcat_player_theme_label">Player-Design</string>
+    <string name="setcat_player_theme_desc">Wähle das Aussehen des schwebenden Players.</string>
+    <string name="setcat_player_theme_album_art">Albumcover</string>
+    <string name="setcat_player_theme_dynamic">System dynamisch</string>
+    <string name="setcat_show_player_file_info_title">Datei-Infos im Player anzeigen</string>
+    <string name="setcat_show_player_file_info_subtitle">Zeigt Codec, Bitrate und Abtastrate im Fortschrittsbereich des Players an.</string>
+    <string name="setcat_album_art_palette_title">Palettenstil des Albumcovers</string>
+    <string name="setcat_album_art_palette_subtitle">Aktuell: %1$s. Öffne die Live-Vorschau und wähle einen Stil.</string>
+    <string name="setcat_carousel_style_label">Karussell-Stil</string>
+    <string name="setcat_carousel_style_desc">Wähle das Aussehen des Album-Karussells.</string>
+    <string name="setcat_carousel_no_peek">Ohne Anschnitt</string>
+    <string name="setcat_carousel_one_peek">Ein Anschnitt</string>
+    <string name="setcat_home_collage">Startseiten-Collage</string>
+    <string name="setcat_collage_pattern_label">Collage-Muster</string>
+    <string name="setcat_collage_pattern_desc">Wähle die Formanordnung für die „Dein Mix“-Collage.</string>
+    <string name="setcat_auto_rotate_patterns_title">Muster automatisch wechseln</string>
+    <string name="setcat_auto_rotate_patterns_subtitle">Wechselt bei jedem Besuch der Startseite zwischen den Collage-Mustern.</string>
+    <string name="setcat_navigation_bar">Navigationsleiste</string>
+    <string name="setcat_navbar_style_label">Navigationsleistenstil</string>
+    <string name="setcat_navbar_style_desc">Wähle das Aussehen der Navigationsleiste.</string>
+    <string name="setcat_navbar_style_default">Standard</string>
+    <string name="setcat_navbar_style_full_width">Volle Breite</string>
+    <string name="setcat_compact_mode_title">Kompaktmodus</string>
+    <string name="setcat_compact_mode_subtitle">Zeigt nur Symbole an und verringert die Höhe der Navigationsleiste.</string>
+    <string name="setcat_navbar_corner_title">Eckenradius der Navigationsleiste</string>
+    <string name="setcat_navbar_corner_subtitle">Passe den Eckenradius der Navigationsleiste an.</string>
+    <string name="setcat_lyrics_screen">Songtext-Bildschirm</string>
+    <string name="setcat_immersive_lyrics_title">Immersive Songtexte</string>
+    <string name="setcat_immersive_lyrics_subtitle">Blendet die Steuerung automatisch aus und vergrößert den Text.</string>
+    <string name="setcat_auto_hide_delay_label">Verzögerung beim Ausblenden</string>
+    <string name="setcat_auto_hide_delay_desc">Zeit, bis die Steuerung ausgeblendet wird.</string>
+    <string name="setcat_lyrics_delay_3s">3 s</string>
+    <string name="setcat_lyrics_delay_4s">4 s</string>
+    <string name="setcat_lyrics_delay_5s">5 s</string>
+    <string name="setcat_lyrics_delay_6s">6 s</string>
+    <string name="setcat_app_navigation_section">App-Navigation</string>
+    <string name="setcat_default_tab_label">Standard-Tab</string>
+    <string name="setcat_default_tab_desc">Wähle den Tab, der beim Start geöffnet wird.</string>
+    <string name="tab_home">Start</string>
+    <string name="setcat_library_navigation_label">Mediathek-Navigation</string>
+    <string name="setcat_library_navigation_desc">Wähle, wie du zwischen den Mediathek-Tabs wechselst.</string>
+    <string name="setcat_library_nav_tab_row">Tab-Leiste (Standard)</string>
+    <string name="setcat_library_nav_compact_pill">Kompakte Pille &amp; Raster</string>
+
+    <!-- Playback -->
+    <string name="setcat_background_playback">Hintergrundwiedergabe</string>
+    <string name="setcat_keep_playing_label">Nach dem Schließen weiterspielen</string>
+    <string name="setcat_keep_playing_desc">Wenn deaktiviert, wird die Wiedergabe beendet, sobald du die App aus den zuletzt verwendeten Apps entfernst.</string>
+    <string name="setcat_replaygain_section">Lautstärkenormalisierung (ReplayGain)</string>
+    <string name="setcat_replaygain_enable_title">ReplayGain aktivieren</string>
+    <string name="setcat_replaygain_enable_subtitle">Normalisiert die Lautstärke anhand der ReplayGain-Metadaten der Audiodateien.</string>
+    <string name="setcat_gain_mode_label">Gain-Modus</string>
+    <string name="setcat_gain_mode_desc">Titel: Jeden Song normalisieren. Album: Pro Album normalisieren.</string>
+    <string name="setcat_gain_mode_track">Titel</string>
+    <string name="setcat_gain_mode_album">Album</string>
+    <string name="setcat_headphones">Kopfhörer</string>
+    <string name="setcat_headphones_resume_title">Fortsetzen, wenn Kopfhörer wieder verbunden werden</string>
+    <string name="setcat_headphones_resume_subtitle">Wurde die Wiedergabe pausiert, weil die Kopfhörer entfernt wurden, wird sie automatisch fortgesetzt, sobald sie wieder verbunden sind.</string>
+    <string name="setcat_queue_transitions">Warteschlange und Übergänge</string>
+    <string name="setcat_crossfade_label">Crossfade</string>
+    <string name="setcat_crossfade_desc">Aktiviert sanfte Übergänge zwischen Songs.</string>
+    <string name="setcat_crossfade_duration">Crossfade-Dauer</string>
+    <string name="setcat_hifi_mode_title">Hi-Fi-Modus</string>
+    <string name="setcat_hifi_mode_subtitle_supported">32-Bit-Float-Audioausgabe. Deaktiviere sie, wenn die Wiedergabe auf deinem Gerät ruckelt.</string>
+    <string name="setcat_hifi_mode_subtitle_unsupported">Auf diesem Gerät nicht unterstützt (PCM_FLOAT-AudioTrack nicht verfügbar).</string>
+    <string name="setcat_persistent_shuffle_title">Dauerhaftes Shuffle</string>
+    <string name="setcat_persistent_shuffle_subtitle">Merkt sich die Shuffle-Einstellung auch nach dem Schließen der App.</string>
+    <string name="setcat_show_queue_history_title">Warteschlangenverlauf anzeigen</string>
+    <string name="setcat_show_queue_history_subtitle">Zeigt zuvor gespielte Songs in der Warteschlange an.</string>
+
+    <!-- Behavior -->
+    <string name="setcat_folders">Ordner</string>
+    <string name="setcat_folder_back_gesture_title">Zurück-Geste steuert Ordner</string>
+    <string name="setcat_folder_back_gesture_subtitle">Im Ordner-Tab navigiert die System-Zurück-Geste durch den Ordnerstapel, bevor die Mediathek verlassen wird.</string>
+    <string name="setcat_player_gestures">Player-Gesten</string>
+    <string name="setcat_tap_bg_closes_title">Tippen auf den Hintergrund schließt den Player</string>
+    <string name="setcat_tap_bg_closes_subtitle">Tippe auf den verschwommenen Hintergrund, um das Player-Fenster zu schließen.</string>
+    <string name="setcat_haptics">Haptik</string>
+    <string name="setcat_haptic_feedback_title">Haptisches Feedback</string>
+    <string name="setcat_haptic_feedback_subtitle">Aktiviert Vibrationsfeedback in der gesamten App.</string>
+
+    <string name="setcat_credentials">Zugangsdaten</string>
+    <string name="setcat_model_selection">Modellauswahl</string>
+    <string name="setcat_loading_models">Verfügbare Modelle werden geladen…</string>
+    <string name="setcat_prompt_behavior">Prompt-Verhalten</string>
+    <string name="setcat_system_prompt_title">System-Prompt</string>
+    <string name="setcat_total_consumption_title">Gesamtverbrauch</string>
+
+    <!-- Backup / developer / dialogs -->
+    <string name="setcat_create_backup">Sicherung erstellen</string>
+    <string name="setcat_export_backup_title">Sicherung exportieren</string>
+    <string name="setcat_export_backup_subtitle">%1$s Erstellt eine .pxpl-Sicherungsdatei.</string>
+    <string name="setcat_restore_backup_section">Sicherung wiederherstellen</string>
+    <string name="setcat_import_backup_title">Sicherung importieren</string>
+    <string name="setcat_import_backup_subtitle">Durchsuche Dateien oder wähle aus den letzten Sicherungen. Die ausgewählten Daten ersetzen die aktuellen Daten.</string>
+    <string name="setcat_experiments">Experimente</string>
+    <string name="setcat_experimental_title">Experimentell</string>
+    <string name="setcat_experimental_subtitle">Experimente und Schalter zum Laden der Player-Oberfläche.</string>
+    <string name="setcat_test_setup_title">Einrichtungsablauf testen</string>
+    <string name="setcat_test_setup_subtitle">Startet den Einrichtungsbildschirm zum Testen.</string>
+    <string name="setcat_maintenance">Wartung</string>
+    <string name="setcat_force_daily_mix_title">Daily-Mix-Neuerstellung erzwingen</string>
+    <string name="setcat_force_daily_mix_subtitle">Erstellt die Daily-Mix-Playlist sofort neu.</string>
+    <string name="setcat_force_stats_title">Statistik-Neuberechnung erzwingen</string>
+    <string name="setcat_force_stats_subtitle">Leert den Cache und berechnet die Wiedergabestatistiken neu.</string>
+    <string name="setcat_force_palette_title">Neuerstellung der Albumpalette erzwingen</string>
+    <string name="setcat_diagnostics">Diagnose</string>
+    <string name="setcat_trigger_crash_title">Test-Absturz auslösen</string>
+    <string name="setcat_trigger_crash_subtitle">Simuliert einen Absturz, um das Absturzberichtssystem zu testen.</string>
+    <string name="setcat_application">Anwendung</string>
+    <string name="setcat_about_pixelplayer_title">Über Pixer</string>
+    <string name="setcat_about_pixelplayer_subtitle">App-Version, Danksagungen und mehr.</string>
+
+    <string name="backup_summary_none">Keine Bereiche ausgewählt.</string>
+    <string name="backup_summary_all">Alle Bereiche ausgewählt.</string>
+    <string name="backup_summary_partial">%1$d von %2$d Bereichen ausgewählt.</string>
+    <string name="backup_how_title">So funktioniert die Sicherung</string>
+    <string name="backup_how_body">Wähle Bereiche aus, exportiere eine .pxpl-Datei und importiere sie später wieder. Bei der Wiederherstellung werden nur die ausgewählten Bereiche ersetzt.</string>
+    <string name="backup_dialog_supporting_export">Wähle genau aus, was im Sicherungspaket enthalten sein soll.</string>
+    <string name="backup_confirm_export_pxpl">.pxpl exportieren</string>
+    <string name="backup_sections_selected_format">%1$d von %2$d Bereichen ausgewählt</string>
+    <string name="backup_transfer_in_progress">Übertragung läuft…</string>
+    <string name="backup_exporting">Wird exportiert</string>
+    <string name="backup_importing">Wird importiert</string>
+    <string name="backup_dialog_creating">Sicherung wird erstellt</string>
+    <string name="backup_dialog_restoring">Sicherung wird wiederhergestellt</string>
+    <string name="backup_step_format">Schritt %1$d von %2$d</string>
+    <string name="backup_entries_will_replace">%1$d Einträge · Ersetzt die aktuellen Daten</string>
+
+    <string name="dialog_palette_regenerated">Palette für %1$s neu erstellt</string>
+    <string name="dialog_palette_regenerate_failed">Palette für %1$s konnte nicht neu erstellt werden</string>
+    <string name="dialog_regenerating_palettes_title">Albumpaletten werden neu erstellt…</string>
+    <string name="dialog_regenerate_palettes_title">Alle Albumpaletten neu erstellen?</string>
+    <string name="dialog_regenerate_palettes_progress_body">Zwischengespeicherte Palettenvarianten für %1$d einzigartige Albumcover werden neu aufgebaut. Das kann bei großen Mediatheken eine Weile dauern.</string>
+    <string name="dialog_regenerate_palettes_confirm_body">Dadurch werden zwischengespeicherte Design-Daten gelöscht und alle Palettenstile für %1$d einzigartige Albumcover neu aufgebaut.</string>
+    <string name="dialog_palette_progress_format">%1$d von %2$d abgeschlossen</string>
+    <string name="working_ellipsis">Wird bearbeitet…</string>
+    <string name="dialog_regenerate">Neu erstellen</string>
+    <string name="toast_regenerated_palettes_all">%1$d Albumcover-Paletten neu erstellt</string>
+    <string name="toast_regenerated_palettes_partial">%1$d von %2$d Albumcover-Paletten neu erstellt</string>
+
+    <string name="dialog_reset_lyrics_title">Importierte Songtexte zurücksetzen?</string>
+    <string name="dialog_cannot_undo">Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="confirm">Bestätigen</string>
+    <string name="dialog_rebuild_database_title">Datenbank neu aufbauen?</string>
+    <string name="dialog_rebuild_database_message">Dadurch werden lokale Dateien aus dem MediaStore neu aufgebaut und lokal importierte Songtexte, Favoriten und eigene Metadaten für diese Songs entfernt. Navidrome- und Jellyfin-Songs bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="rebuild">Neu aufbauen</string>
+    <string name="sync_indicator_rebuilding">Datenbank wird neu aufgebaut</string>
+    <string name="toast_rebuilding_database">Datenbank wird neu aufgebaut…</string>
+    <string name="dialog_regenerate_daily_mix_title">Daily Mix neu erstellen?</string>
+    <string name="dialog_regenerate_daily_mix_body">Dadurch wird der aktuelle Mix verworfen und anhand deiner letzten Hörgewohnheiten ein neuer erstellt.</string>
+    <string name="toast_daily_mix_regeneration_started">Daily-Mix-Neuerstellung gestartet</string>
+    <string name="dialog_regenerate_stats_title">Statistik neu berechnen?</string>
+    <string name="dialog_regenerate_stats_body">Dadurch wird der Statistik-Cache geleert und eine Neuberechnung aus dem Datenbankverlauf erzwungen.</string>
+    <string name="toast_stats_regeneration_started">Statistik-Neuberechnung gestartet</string>
+    <string name="backup_file_name_format">Pixer_Backup_%1$d.pxpl</string>
+
+    <string name="setcat_regenerate_daily_mix_action">Daily Mix neu erstellen</string>
+    <string name="setcat_regenerate_stats_action">Statistik neu berechnen</string>
+    <string name="setcat_force_palette_empty">Es wurden keine Songs mit Albumcover gefunden.</string>
+    <string name="setcat_force_palette_subtitle">Erstelle alle zwischengespeicherten Palettenvarianten für jedes Albumcover neu oder wähle ein einzelnes zum Aktualisieren aus.</string>
+    <string name="setcat_regenerate_all">Alle neu erstellen</string>
+    <string name="setcat_regenerating">Wird neu erstellt…</string>
+    <string name="setcat_choose_song">Song auswählen</string>
+
+    <string name="cd_show">Anzeigen</string>
+    <string name="cd_hide">Ausblenden</string>
+    <string name="setcat_select_export">Auswählen &amp; exportieren</string>
+    <string name="setcat_select_restore">Auswählen &amp; wiederherstellen</string>
+
+    <!-- Import backup flow (SettingsCategoryScreen) -->
+    <string name="import_backup_toolbar_title">Sicherung importieren</string>
+    <string name="import_inspecting">Wird geprüft…</string>
+    <string name="import_browse_file">Datei suchen</string>
+    <string name="import_backup_hint">Wähle eine .pxpl-Sicherungsdatei zur Prüfung aus. Im nächsten Schritt legst du fest, welche Bereiche wiederhergestellt werden.</string>
+    <string name="import_recent_backups">Letzte Sicherungen</string>
+    <string name="import_no_recent_title">Keine letzten Sicherungen</string>
+    <string name="import_no_recent_subtitle">Zuvor importierte Sicherungen erscheinen hier.</string>
+    <string name="palette_force_regenerate_title">Neuerstellung der Albumpalette erzwingen</string>
+    <string name="palette_force_regenerate_subtitle">Wähle einen Song aus, um zwischengespeicherte Design-Daten zu löschen und alle Palettenstile aus dem Albumcover neu zu erstellen.</string>
+    <string name="search_songs_by_title_artist_album">Nach Titel, Künstler oder Album suchen</string>
+    <string name="palette_regenerating_progress">Palette wird neu erstellt…</string>
+    <string name="search_no_songs_match">Keine Songs entsprechen deiner Suche.</string>
+    <string name="cd_remove_from_history">Aus dem Verlauf entfernen</string>
+    <string name="cd_clear_search">Suche löschen</string>
+    <string name="backup_history_modules_line">%1$d Module · v%2$s · Schema v%3$d</string>
+</resources>

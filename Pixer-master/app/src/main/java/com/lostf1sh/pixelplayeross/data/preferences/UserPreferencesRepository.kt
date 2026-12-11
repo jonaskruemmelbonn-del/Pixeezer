@@ -52,6 +52,7 @@ object AppLanguage {
     const val SYSTEM = "system"
     const val FRENCH = "fr"
     const val ENGLISH = "en"
+    const val GERMAN = "de"
 }
 
 const val MIN_NAV_BAR_CORNER_RADIUS = 0
@@ -204,6 +205,7 @@ constructor(
         val LYRICS_SOURCE_PREFERENCE = stringPreferencesKey("lyrics_source_preference")
         val AUTO_SCAN_LRC_FILES = booleanPreferencesKey("auto_scan_lrc_files")
         val EXTERNAL_LYRICS_ENABLED = booleanPreferencesKey("external_lyrics_enabled")
+        val WORD_SYNC_LYRICS_ENABLED = booleanPreferencesKey("word_sync_lyrics_enabled")
         val EXTERNAL_ARTIST_IMAGES_ENABLED = booleanPreferencesKey("external_artist_images_enabled")
 
         val ALBUM_ART_QUALITY = stringPreferencesKey("album_art_quality")
@@ -573,6 +575,17 @@ constructor(
     suspend fun setLyricsSourcePreference(preference: LyricsSourcePreference) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.LYRICS_SOURCE_PREFERENCE] = preference.name
+        }
+    }
+
+    val wordSyncLyricsEnabledFlow: Flow<Boolean> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.WORD_SYNC_LYRICS_ENABLED] ?: false
+            }.distinctUntilChanged()
+
+    suspend fun setWordSyncLyricsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.WORD_SYNC_LYRICS_ENABLED] = enabled
         }
     }
 

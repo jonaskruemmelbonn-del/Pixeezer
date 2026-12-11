@@ -435,6 +435,13 @@ fun SettingsCategoryScreen(
                                     leadingIcon = { Icon(painterResource(R.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) }
                                 )
                                 SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_word_sync_lyrics_title),
+                                    subtitle = stringResource(R.string.setcat_word_sync_lyrics_subtitle),
+                                    checked = uiState.wordSyncLyricsEnabled,
+                                    onCheckedChange = { settingsViewModel.setWordSyncLyricsEnabled(it) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                                SwitchSettingItem(
                                     title = stringResource(R.string.setcat_external_artist_images_title),
                                     subtitle = stringResource(R.string.setcat_external_artist_images_subtitle),
                                     checked = uiState.externalArtistImagesEnabled,
@@ -483,7 +490,8 @@ fun SettingsCategoryScreen(
                                     options = mapOf(
                                         AppLanguage.SYSTEM to stringResource(R.string.setcat_language_system),
                                         AppLanguage.FRENCH to stringResource(R.string.setcat_language_french),
-                                        AppLanguage.ENGLISH to stringResource(R.string.setcat_language_english)
+                                        AppLanguage.ENGLISH to stringResource(R.string.setcat_language_english),
+                                        AppLanguage.GERMAN to stringResource(R.string.setcat_language_german)
                                     ),
                                     selectedKey = appLanguage,
                                     onSelectionChanged = { settingsViewModel.setAppLanguage(it) },

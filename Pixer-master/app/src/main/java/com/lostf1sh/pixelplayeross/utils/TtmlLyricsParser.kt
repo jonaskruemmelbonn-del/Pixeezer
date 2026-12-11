@@ -1,205 +1,185 @@
 package com.lostf1sh.pixelplayeross.utils
 
+import android.util.Xml
+import com.lostf1sh.pixelplayeross.data.model.Lyrics
+import com.lostf1sh.pixelplayeross.data.model.SyncedLine
+import com.lostf1sh.pixelplayeross.data.model.SyncedWord
+import org.xmlpull.v1.XmlPullParser
 import java.io.StringReader
-import java.util.Locale
-import javax.xml.XMLConstants
-import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.math.roundToInt
-import org.w3c.dom.Element
-import org.w3c.dom.Node
-import org.xml.sax.EntityResolver
-import org.xml.sax.InputSource
+import kotlin.math.roundToLong
 
-internal object TtmlLyricsParser {
-    private const val MAX_TTML_PARAGRAPHS = 5_000
+/**
+ * Parses TTML (Apple Music style, as served by Better Lyrics) into [Lyrics].
+ *
+ * - Spans with their own timing become [SyncedWord]s (syllables of one word are glued together).
+ * - Line-timed TTML (no timed spans) becomes plain synced lines.
+ * - Background vocals, translations and transliterations are skipped for now.
+ */
+object TtmlLyricsParser {
 
-    fun parseToEnhancedLrc(ttmlText: String): String? {
-        return runCatching {
-            val normalizedTtml = normalizeTtmlDocument(ttmlText)
-            if (normalizedTtml.isBlank()) {
-                return null
-            }
+    private val SKIPPED_ROLES = setOf("x-bg", "x-translation", "x-roman")
+    private val OFFSET_TIME = Regex("""^(\d+(?:\.\d+)?)(ms|h|m|s)$""")
+    private val WHITESPACE = Regex("""\s+""")
 
-            val builder = DocumentBuilderFactory.newInstance().apply {
-                isNamespaceAware = true
-                isXIncludeAware = false
-                setExpandEntityReferences(false)
-                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
-                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-                setFeature("http://xml.org/sax/features/external-general-entities", false)
-                setFeature("http://xml.org/sax/features/external-parameter-entities", false)
-                setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
-                runCatching { setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", "") }
-                runCatching { setAttribute("http://javax.xml.XMLConstants/property/accessExternalSchema", "") }
-            }.newDocumentBuilder().apply {
-                setEntityResolver(EntityResolver { _, _ -> InputSource(StringReader("")) })
-            }
+    fun parse(ttml: String): Lyrics? {
+        if (ttml.isBlank()) return null
+        return try {
+            parseDocument(ttml)
+        } catch (_: Exception) {
+            null
+        }
+    }
 
-            val document = builder.parse(InputSource(StringReader(normalizedTtml)))
-            val paragraphNodes = document.getElementsByTagNameNS("*", "p")
-            if (paragraphNodes.length == 0 || paragraphNodes.length > MAX_TTML_PARAGRAPHS) {
-                return null
-            }
+    private fun parseDocument(ttml: String): Lyrics? {
+        val parser = Xml.newPullParser()
+        parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+        parser.setInput(StringReader(ttml))
 
-            buildList<Pair<Int, String>> {
-                for (index in 0 until paragraphNodes.length) {
-                    val paragraph = paragraphNodes.item(index) as? Element ?: continue
-                    val beginMs = resolveParagraphStartMs(paragraph) ?: continue
-                    val serializedBody = normalizeParagraphBody(serializeChildren(paragraph))
-                    if (serializedBody.isBlank()) continue
-                    add(beginMs to "[${formatLrcTimestamp(beginMs)}]$serializedBody")
+        val lines = mutableListOf<SyncedLine>()
+
+        var inLine = false
+        var lineBegin: Long? = null
+        var words = mutableListOf<SyncedWord>()
+        var looseText = StringBuilder()
+        var pendingSpace = true
+        val spanBegins = ArrayList<Long?>() // begin times of the currently open <span>s
+        var skipDepth = 0 // > 0 while inside a skipped role span
+
+        var event = parser.eventType
+        while (event != XmlPullParser.END_DOCUMENT) {
+            when (event) {
+                XmlPullParser.START_TAG -> when (parser.name.substringAfter(':')) {
+                    "p" -> {
+                        inLine = true
+                        lineBegin = parseTtmlTimeMs(parser.attr("begin"))
+                        words = mutableListOf()
+                        looseText = StringBuilder()
+                        pendingSpace = true
+                        spanBegins.clear()
+                        skipDepth = 0
+                    }
+
+                    "span" -> if (inLine) {
+                        val skipped = parser.attr("role")?.let { it in SKIPPED_ROLES } == true
+                        if (skipDepth > 0 || skipped) {
+                            skipDepth++
+                        } else {
+                            spanBegins.add(parseTtmlTimeMs(parser.attr("begin")))
+                        }
+                    }
+
+                    "br" -> if (inLine && skipDepth == 0) {
+                        pendingSpace = true
+                    }
                 }
-            }.sortedBy { it.first }
-                .joinToString("\n") { it.second }
-                .takeIf { it.isNotBlank() }
-        }.getOrNull()
-    }
 
-    private fun normalizeTtmlDocument(raw: String): String {
-        val withoutLeadingNoise = raw.trimStart { char ->
-            char.isWhitespace() ||
-                char == '\uFEFF' ||
-                Character.getType(char).toByte() == Character.FORMAT
+                XmlPullParser.TEXT -> if (inLine && skipDepth == 0) {
+                    val raw = parser.text ?: ""
+                    val begin = spanBegins.lastOrNull { it != null }
+                    if (begin != null) {
+                        val trimmed = raw.trim()
+                        if (trimmed.isEmpty()) {
+                            pendingSpace = true
+                        } else {
+                            val startsNewWord = words.isEmpty() || pendingSpace || raw.first().isWhitespace()
+                            words.add(SyncedWord(time = begin.toInt(), word = trimmed, startsNewWord = startsNewWord))
+                            pendingSpace = raw.last().isWhitespace()
+                        }
+                    } else if (raw.isBlank()) {
+                        pendingSpace = true
+                    } else {
+                        looseText.append(raw)
+                    }
+                }
+
+                XmlPullParser.END_TAG -> when (parser.name.substringAfter(':')) {
+                    "span" -> if (inLine) {
+                        if (skipDepth > 0) {
+                            skipDepth--
+                        } else if (spanBegins.isNotEmpty()) {
+                            spanBegins.removeAt(spanBegins.lastIndex)
+                        }
+                    }
+
+                    "p" -> if (inLine) {
+                        buildLine(lineBegin, words, looseText)?.let(lines::add)
+                        inLine = false
+                    }
+                }
+            }
+            event = parser.next()
         }
 
-        return if (withoutLeadingNoise.startsWith("<?xml", ignoreCase = true)) {
-            withoutLeadingNoise.substringAfter("?>", missingDelimiterValue = withoutLeadingNoise).trimStart()
-        } else {
-            withoutLeadingNoise
-        }
+        if (lines.isEmpty()) return null
+        val sorted = lines.sortedBy { it.time }
+        return Lyrics(
+            plain = sorted.map { it.line },
+            synced = sorted,
+            areFromRemote = true
+        )
     }
 
-    private fun resolveParagraphStartMs(paragraph: Element): Int? {
-        parseTimeExpression(paragraph.getAttribute("begin"))?.let { return it }
+    private fun buildLine(lineBegin: Long?, words: List<SyncedWord>, looseText: CharSequence): SyncedLine? {
+        if (words.isNotEmpty()) {
+            // Word times must never go backwards, otherwise highlighting would jump.
+            var previous = Int.MIN_VALUE
+            val fixed = words.map { word ->
+                val time = maxOf(word.time, previous)
+                previous = time
+                if (time == word.time) word else word.copy(time = time)
+            }
+            val text = buildString {
+                fixed.forEachIndexed { index, word ->
+                    if (index > 0 && word.startsNewWord) append(' ')
+                    append(word.word)
+                }
+            }
+            if (text.isBlank()) return null
+            val start = minOf(lineBegin?.toInt() ?: fixed.first().time, fixed.first().time)
+            return SyncedLine(time = start, line = text, words = fixed)
+        }
 
-        val spans = paragraph.getElementsByTagNameNS("*", "span")
-        for (index in 0 until spans.length) {
-            val span = spans.item(index) as? Element ?: continue
-            parseTimeExpression(span.getAttribute("begin"))?.let { return it }
+        val text = looseText.toString().replace(WHITESPACE, " ").trim()
+        val begin = lineBegin ?: return null
+        if (text.isEmpty()) return null
+        return SyncedLine(time = begin.toInt(), line = text, words = null)
+    }
+
+    /**
+     * TTML time expressions: clock time ("1:02.345", "00:01:02.345", "62.345")
+     * or offset time ("62.345s", "500ms", "1m").
+     */
+    internal fun parseTtmlTimeMs(raw: String?): Long? {
+        val value = raw?.trim().orEmpty()
+        if (value.isEmpty()) return null
+
+        OFFSET_TIME.matchEntire(value)?.let { match ->
+            val number = match.groupValues[1].toDoubleOrNull() ?: return null
+            val factor = when (match.groupValues[2]) {
+                "h" -> 3_600_000.0
+                "m" -> 60_000.0
+                "s" -> 1_000.0
+                else -> 1.0
+            }
+            return (number * factor).roundToLong()
+        }
+
+        val parts = value.split(':')
+        if (parts.size > 3) return null
+        val seconds = parts.last().toDoubleOrNull() ?: return null
+        var total = seconds * 1_000.0
+        if (parts.size >= 2) total += (parts[parts.size - 2].toLongOrNull() ?: return null) * 60_000.0
+        if (parts.size == 3) total += (parts[0].toLongOrNull() ?: return null) * 3_600_000.0
+        return total.roundToLong()
+    }
+
+    private fun XmlPullParser.attr(name: String): String? {
+        for (index in 0 until attributeCount) {
+            val attributeName = getAttributeName(index)
+            if (attributeName == name || attributeName.substringAfter(':') == name) {
+                return getAttributeValue(index)
+            }
         }
         return null
-    }
-
-    private fun serializeChildren(node: Node): String {
-        val builder = StringBuilder()
-        var child = node.firstChild
-        while (child != null) {
-            builder.append(serializeNode(child))
-            child = child.nextSibling
-        }
-        return builder.toString()
-    }
-
-    private fun serializeNode(node: Node): String {
-        return when (node.nodeType) {
-            Node.TEXT_NODE, Node.CDATA_SECTION_NODE -> sanitizeTextFragment(node.nodeValue.orEmpty())
-            Node.ELEMENT_NODE -> serializeElement(node as Element)
-            else -> ""
-        }
-    }
-
-    private fun serializeElement(element: Element): String {
-        return when (localNameOf(element)) {
-            "br" -> "\n"
-            "span" -> {
-                val content = normalizeInlineText(serializeChildren(element))
-                if (content.isBlank()) {
-                    ""
-                } else {
-                    val beginMs = parseTimeExpression(element.getAttribute("begin"))
-                    if (beginMs != null) "<${formatLrcTimestamp(beginMs)}>$content" else content
-                }
-            }
-            else -> serializeChildren(element)
-        }
-    }
-
-    private fun localNameOf(element: Element): String {
-        return element.localName?.lowercase()
-            ?: element.tagName.substringAfterLast(':').lowercase()
-    }
-
-    private fun sanitizeTextFragment(raw: String): String {
-        if (raw.isEmpty()) return raw
-
-        val cleaned = raw
-            .replace("\r\n", "\n")
-            .replace('\r', '\n')
-            .filterNot { char ->
-                Character.getType(char).toByte() == Character.FORMAT ||
-                    (Character.isISOControl(char) && char != '\n' && char != '\t')
-            }
-
-        if (cleaned.isEmpty()) return ""
-        if (cleaned.all { it.isWhitespace() }) {
-            return if (cleaned.any { it == '\n' || it == '\t' }) "" else " "
-        }
-
-        return cleaned.replace(Regex("\\s+"), " ")
-    }
-
-    private fun normalizeInlineText(value: String): String {
-        return value
-            .replace(Regex("[ ]{2,}"), " ")
-            .replace(Regex(" *\n *"), "\n")
-            .trim('\n')
-    }
-
-    private fun normalizeParagraphBody(value: String): String {
-        return value
-            .lineSequence()
-            .map { line -> line.replace(Regex("[ ]{2,}"), " ").trim() }
-            .filter { it.isNotEmpty() }
-            .joinToString("\n")
-            .trim()
-    }
-
-    private fun parseTimeExpression(value: String?): Int? {
-        val normalized = value?.trim().orEmpty()
-        if (normalized.isEmpty()) return null
-
-        if (normalized.endsWith("s", ignoreCase = true)) {
-            val seconds = normalized.removeSuffix("s").toDoubleOrNull() ?: return null
-            return (seconds * 1000).roundToInt()
-        }
-
-        normalized.toDoubleOrNull()?.let { seconds ->
-            return (seconds * 1000).roundToInt()
-        }
-
-        val parts = normalized.split(':')
-        return when (parts.size) {
-            2 -> {
-                val minutes = parts[0].toLongOrNull() ?: return null
-                val (seconds, millis) = parseSecondsWithFraction(parts[1]) ?: return null
-                (minutes * 60_000L + seconds * 1_000L + millis).toInt()
-            }
-            3 -> {
-                val hours = parts[0].toLongOrNull() ?: return null
-                val minutes = parts[1].toLongOrNull() ?: return null
-                val (seconds, millis) = parseSecondsWithFraction(parts[2]) ?: return null
-                (hours * 3_600_000L + minutes * 60_000L + seconds * 1_000L + millis).toInt()
-            }
-            else -> null
-        }
-    }
-
-    private fun parseSecondsWithFraction(value: String): Pair<Long, Long>? {
-        val parts = value.split('.', limit = 2)
-        val seconds = parts[0].toLongOrNull() ?: return null
-        val fraction = parts.getOrNull(1).orEmpty()
-        if (fraction.isEmpty()) return seconds to 0L
-
-        val digits = fraction.take(3).padEnd(3, '0')
-        val millis = digits.toLongOrNull() ?: return null
-        return seconds to millis
-    }
-
-    private fun formatLrcTimestamp(timeMs: Int): String {
-        val totalSeconds = timeMs / 1_000
-        val minutes = totalSeconds / 60
-        val seconds = totalSeconds % 60
-        val hundredths = (timeMs % 1_000) / 10
-        return String.format(Locale.US, "%02d:%02d.%02d", minutes, seconds, hundredths)
     }
 }

@@ -51,6 +51,8 @@
     <string name="setcat_online_services">Services en ligne optionnels</string>
     <string name="setcat_external_lyrics_title">Paroles en ligne depuis LRCLIB</string>
     <string name="setcat_external_lyrics_subtitle">Autorise les recherches et récupérations manuelles depuis lrclib.net quand les paroles sont manquantes localement.</string>
+    <string name="setcat_word_sync_lyrics_title">Paroles synchronisées mot à mot (BetterLyrics)</string>
+    <string name="setcat_word_sync_lyrics_subtitle">Privilégie les paroles synchronisées mot par mot depuis le serveur BetterLyrics. Titre, artiste, album et durée du morceau lui sont envoyés. Repli sur les paroles synchronisées ligne par ligne.</string>
     <string name="setcat_external_artist_images_title">Pochettes d\'artistes depuis Deezer</string>
     <string name="setcat_external_artist_images_subtitle">Autorise la récupération des images d\'artistes manquantes depuis Deezer et leur mise en cache locale.</string>
     <string name="setcat_lyrics_management">Gestion des paroles</string>

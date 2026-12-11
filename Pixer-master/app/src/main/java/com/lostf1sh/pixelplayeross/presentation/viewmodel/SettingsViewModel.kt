@@ -65,6 +65,7 @@ data class SettingsUiState(
     val lyricsSourcePreference: LyricsSourcePreference = LyricsSourcePreference.EMBEDDED_FIRST,
     val autoScanLrcFiles: Boolean = false,
     val externalLyricsEnabled: Boolean = false,
+    val wordSyncLyricsEnabled: Boolean = false,
     val externalArtistImagesEnabled: Boolean = false,
     val blockedDirectories: Set<String> = emptySet(),
     val appRebrandDialogShown: Boolean = false,
@@ -167,6 +168,7 @@ class SettingsViewModel @Inject constructor(
         return when (locales[0]?.language) {
             "fr" -> AppLanguage.FRENCH
             "en" -> AppLanguage.ENGLISH
+            "de" -> AppLanguage.GERMAN
             else -> AppLanguage.SYSTEM
         }
     }
@@ -175,6 +177,7 @@ class SettingsViewModel @Inject constructor(
         val locales = when (language) {
             AppLanguage.FRENCH -> LocaleListCompat.forLanguageTags("fr")
             AppLanguage.ENGLISH -> LocaleListCompat.forLanguageTags("en")
+            AppLanguage.GERMAN -> LocaleListCompat.forLanguageTags("de")
             else -> LocaleListCompat.getEmptyLocaleList()
         }
         AppCompatDelegate.setApplicationLocales(locales)
@@ -360,6 +363,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.externalLyricsEnabledFlow.collect { enabled ->
                 _uiState.update { it.copy(externalLyricsEnabled = enabled) }
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.wordSyncLyricsEnabledFlow.collect { enabled ->
+                _uiState.update { it.copy(wordSyncLyricsEnabled = enabled) }
             }
         }
 
@@ -637,6 +646,12 @@ class SettingsViewModel @Inject constructor(
     fun setExternalLyricsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setExternalLyricsEnabled(enabled)
+        }
+    }
+
+    fun setWordSyncLyricsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setWordSyncLyricsEnabled(enabled)
         }
     }
 
