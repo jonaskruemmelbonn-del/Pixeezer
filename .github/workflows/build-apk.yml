@@ -1,4 +1,8 @@
-name: Build APK (Debug)
+name: Build APK (Release)
+
+# Baut bei jedem Push auf main (und auf Knopfdruck unter Actions -> Run workflow)
+# eine optimierte, installierbare Release-APK (R8 + Baseline Profile = deutlich schneller als Debug).
+# Das Android-Projekt liegt im Unterordner Pixer-master.
 
 on:
   push:
@@ -38,14 +42,14 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: Pixeezer-debug-apk
-          path: Pixer-master/app/build/outputs/apk/debug/*.apk
+          name: Pixeezer-release-apk
+          path: Pixer-master/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
