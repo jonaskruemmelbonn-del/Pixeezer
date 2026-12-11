@@ -30,6 +30,37 @@ object TtmlLyricsParser {
         }
     }
 
+    /**
+     * Converts a TTML document into enhanced LRC text
+     * (`[mm:ss.mmm]<mm:ss.mmm>word <mm:ss.mmm>word`), which [LyricsUtils.parseLyrics] understands.
+     * Returns null if the document contains no usable lines.
+     */
+    fun parseToEnhancedLrc(ttml: String): String? {
+        val synced = parse(ttml)?.synced?.takeIf { it.isNotEmpty() } ?: return null
+        return synced.joinToString("\n") { line ->
+            val words = line.words
+            val body = if (words.isNullOrEmpty()) {
+                line.line
+            } else {
+                buildString {
+                    words.forEachIndexed { index, word ->
+                        if (index > 0 && word.startsNewWord) append(' ')
+                        append('<').append(formatLrcTime(word.time)).append('>').append(word.word)
+                    }
+                }
+            }
+            "[${formatLrcTime(line.time)}]$body"
+        }
+    }
+
+    private fun formatLrcTime(timeMs: Int): String {
+        val total = timeMs.coerceAtLeast(0)
+        val minutes = total / 60_000
+        val seconds = (total / 1_000) % 60
+        val millis = total % 1_000
+        return "%02d:%02d.%03d".format(minutes, seconds, millis)
+    }
+
     private fun parseDocument(ttml: String): Lyrics? {
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
