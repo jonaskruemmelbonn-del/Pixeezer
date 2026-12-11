@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QueueBottomSheet -->
+    <string name="presentation_batch_e_queue_empty">Die Warteschlange ist leer.</string>
+    <string name="presentation_batch_e_cd_queue_actions">Warteschlangenaktionen</string>
+    <string name="presentation_batch_e_action_clear_queue">Warteschlange leeren</string>
+    <string name="presentation_batch_e_action_save_as_playlist">Als Playlist speichern</string>
+    <string name="presentation_batch_e_action_locate_current_song">Zum aktuellen Song springen</string>
+    <string name="presentation_batch_e_queue_named_suffix">%1$s-Warteschlange</string>
+    <string name="presentation_batch_e_queue_current">Aktuelle Warteschlange</string>
+    <string name="presentation_batch_e_removed">entfernt</string>
+    <string name="presentation_batch_e_clear_queue_dialog_title">Warteschlange leeren</string>
+    <string name="presentation_batch_e_clear_queue_dialog_message">Möchtest du wirklich alle Songs außer dem aktuellen aus der Warteschlange entfernen?</string>
+    <string name="presentation_batch_e_next_up">Als Nächstes</string>
+    <string name="presentation_batch_e_queue_subtitle_empty">Die Warteschlange ist vorerst leer.</string>
+    <string name="presentation_batch_e_queue_source_fallback">Warteschlange</string>
+    <string name="presentation_batch_e_cd_toggle_shuffle">Shuffle umschalten</string>
+    <string name="presentation_batch_e_cd_toggle_repeat">Wiederholen umschalten</string>
+    <string name="presentation_batch_e_cd_sleep_timer">Sleep-Timer</string>
+    <string name="presentation_batch_e_save_as_playlist_sheet_title">Als Playlist speichern</string>
+    <string name="presentation_batch_e_deselect_all">Alle abwählen</string>
+    <string name="presentation_batch_e_playlist_name_label">Playlist-Name</string>
+    <string name="presentation_batch_e_search_songs_to_include_placeholder">Songs zum Hinzufügen suchen…</string>
+    <string name="presentation_batch_e_save_as_format">Speichern als: %1$s</string>
+    <string name="presentation_batch_e_enter_playlist_name">Gib einen Playlist-Namen ein</string>
+    <string name="presentation_batch_e_no_songs_match_query">Keine Songs passen zu „%1$s“</string>
+    <string name="presentation_batch_e_cd_dismiss_song">Song verwerfen</string>
+    <string name="presentation_batch_e_cd_remove_from_playlist">Aus Playlist entfernen</string>
+    <string name="presentation_batch_e_more_options_for_song">Weitere Optionen für %1$s</string>
+
+    <plurals name="presentation_batch_e_queue_tracks_lined_up">
+        <item quantity="one">1 Titel eingereiht.</item>
+        <item quantity="other">%d Titel eingereiht.</item>
+    </plurals>
+    <plurals name="presentation_batch_e_n_songs_selected">
+        <item quantity="one">%d Song ausgewählt</item>
+        <item quantity="other">%d Songs ausgewählt</item>
+    </plurals>
+
+    <!-- PlaylistContainer -->
+    <string name="presentation_batch_e_no_playlist_created">Es wurde keine Playlist erstellt.</string>
+    <string name="presentation_batch_e_new_playlist_hint">Tippe auf die Schaltfläche „Neue Playlist“, um zu beginnen.</string>
+
+    <!-- PlaylistCreationDialogs: create flow -->
+    <string name="presentation_batch_e_create_playlist_title">Playlist erstellen</string>
+    <string name="presentation_batch_e_create_playlist_subtitle">Wähle den Erstellungsablauf.</string>
+    <string name="presentation_batch_e_creation_mode_manual">Manuell</string>
+    <string name="presentation_batch_e_creation_mode_manual_subtitle">Gestalte Cover, Symbol und Form und wähle die Songs selbst aus.</string>
+
+    <!-- ReorderPresetsSheet -->
+    <string name="presentation_batch_e_reset_presets_title">Presets zurücksetzen</string>
+    <string name="presentation_batch_e_reset_presets_message">Dadurch werden die Standardreihenfolge und die Sichtbarkeit der Presets wiederhergestellt. Fortfahren?</string>
+    <string name="presentation_batch_e_manage_presets_title">Presets verwalten</string>
+    <string name="presentation_batch_e_presets_drag_hint">Zum Neuanordnen ziehen • Auf das Auge tippen, um ein- oder auszublenden</string>
+    <string name="presentation_batch_e_cd_reset_presets_default">Auf Standard zurücksetzen</string>
+    <string name="presentation_batch_e_cd_visible">Sichtbar</string>
+    <string name="presentation_batch_e_cd_hidden">Ausgeblendet</string>
+
+    <!-- DailyMixMenu -->
+    <string name="presentation_batch_e_daily_mix_how_title">So entsteht dein Daily Mix</string>
+    <string name="presentation_batch_e_daily_mix_how_body">Dein Daily Mix wird aus deinen Lieblingssongs und deinen meistgespielten Songs erstellt. Außerdem fügen wir Titel von Künstlern und Genres hinzu, die dir gefallen, damit du neue Musik entdecken kannst.</string>
+    <string name="presentation_batch_e_daily_mix_cost_hint">Wir verwenden eine kleine Stichprobe, um die Kosten niedrig zu halten</string>
+    <string name="presentation_batch_e_daily_mix_updating">Wird aktualisiert…</string>
+    <string name="presentation_batch_e_daily_mix_update">Daily Mix aktualisieren</string>
+</resources>

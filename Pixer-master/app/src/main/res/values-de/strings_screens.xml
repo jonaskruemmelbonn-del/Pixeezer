@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation / misc -->
+    <string name="nav_error_genre_id_missing">Fehler: Genre-ID fehlt</string>
+    <string name="easter_egg_thank_you">Danke, dass du Pixer verwendest!</string>
+
+    <!-- Word delimiter config -->
+    <string name="word_delimiter_section_title">Aktuelle Worttrenner</string>
+    <string name="word_delimiter_section_subtitle">Diese Schlüsselwörter trennen Künstlernamen, wenn sie von Leerzeichen umgeben sind. Groß- und Kleinschreibung wird ignoriert. Zum Entfernen tippen.</string>
+    <string name="word_delimiter_empty">Keine Worttrenner konfiguriert</string>
+    <string name="word_delimiter_add_title">Neuen Worttrenner hinzufügen</string>
+    <string name="word_delimiter_hint">z. B. feat. oder ft.</string>
+    <string name="word_delimiter_help_title">So funktionieren Worttrenner</string>
+    <string name="word_delimiter_help_body">Worttrenner werden unabhängig von Groß- und Kleinschreibung erkannt, wenn Leerzeichen um sie stehen.\n\nWorttrenner aus nur einem Zeichen (wie „x“) benötigen Leerzeichen auf beiden Seiten, um Fehltreffer zu vermeiden.\n\nBeispiele:\n  „Drake feat. Rihanna“ -&gt; Drake, Rihanna\n  „Marshmello x Bastille“ -&gt; Marshmello, Bastille\n  „A vs. B“ -&gt; A, B</string>
+    <string name="word_delimiters_screen_title">Worttrenner</string>
+    <string name="word_delimiter_reset_title">Worttrenner zurücksetzen?</string>
+    <string name="word_delimiter_reset_message">Dadurch werden alle eigenen Worttrenner gelöscht und die Standard-Schlüsselwörter wiederhergestellt. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="word_delimiter_toast_added">Worttrenner hinzugefügt</string>
+    <string name="word_delimiter_toast_invalid">Existiert bereits oder ist ungültig</string>
+    <string name="word_delimiter_toast_reset">Worttrenner auf Standard zurückgesetzt</string>
+    <string name="action_reset">Zurücksetzen</string>
+
+    <!-- Delimiter config (path separators) -->
+    <string name="delimiter_section_title">Aktuelle Trennzeichen</string>
+    <string name="delimiter_section_subtitle">Tippe auf ein Trennzeichen, um es zu entfernen. Mindestens ein Trennzeichen ist erforderlich.</string>
+    <string name="delimiter_add_title">Neues Trennzeichen hinzufügen</string>
+    <string name="delimiter_hint">z. B. / oder ;</string>
+    <string name="delimiter_defaults_title">Standard-Trennzeichen</string>
+    <string name="delimiter_reset_title">Trennzeichen zurücksetzen?</string>
+    <string name="delimiter_reset_message">Dadurch werden alle eigenen Trennzeichen gelöscht und die Standardwerte wiederhergestellt. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="delimiter_toast_reset">Trennzeichen auf Standard zurückgesetzt</string>
+    <string name="delimiter_toast_at_least_one">Mindestens ein Trennzeichen ist erforderlich</string>
+    <string name="delimiter_toast_added">Trennzeichen hinzugefügt</string>
+    <string name="delimiter_toast_invalid">Trennzeichen existiert bereits oder ist ungültig</string>
+    <string name="path_delimiters_toolbar_title">Trennzeichen</string>
+    <string name="delimiter_label_space">Leerzeichen</string>
+    <string name="cd_add_path_delimiter">Trennzeichen hinzufügen</string>
+
+    <!-- Accounts -->
+    <string name="accounts_unable_open_screen">Dieser Bildschirm kann gerade nicht geöffnet werden.</string>
+
+    <!-- Setup (subset; more keys follow in same file) -->
+    <string name="setup_welcome_prefix">Willkommen bei </string>
+    <string name="setup_beta_symbol">β</string>
+    <string name="setup_beta_label">Beta</string>
+    <string name="setup_intro_body">Richten wir alles für dich ein.</string>
+    <string name="setup_checking_backup">Sicherungspaket wird geprüft…</string>
+    <string name="setup_theme_title">App-Design</string>
+    <string name="setup_theme_subtitle">Wähle das gewünschte Aussehen, bevor du deine Mediathek erkundest.</string>
+    <string name="setup_theme_footer">Du kannst dies später unter Einstellungen &gt; Darstellung &gt; App-Design ändern.</string>
+    <string name="setup_recommended">Empfohlen</string>
+    <string name="setup_external_services_title">Optionale Online-Dienste</string>
+    <string name="setup_external_services_subtitle">Pixer funktioniert standardmäßig offline. Aktiviere nur die Abfragen, die du möchtest.</string>
+    <string name="setup_external_lyrics_title">Online-Songtexte von LRCLIB</string>
+    <string name="setup_external_lyrics_description">Durchsucht lrclib.net, wenn lokale oder eingebettete Songtexte fehlen.</string>
+    <string name="setup_external_artist_images_title">Künstlerbilder von Deezer</string>
+    <string name="setup_external_artist_images_description">Lädt fehlende Künstlerfotos von Deezer und speichert sie lokal im Cache.</string>
+    <string name="setup_external_services_footer">Du kannst dies später unter Einstellungen &gt; Musikverwaltung &gt; Optionale Online-Dienste ändern.</string>
+    <string name="setup_library_layout_title">Mediathek-Layout</string>
+    <string name="setup_library_layout_subtitle">Wähle, wie du in deiner Mediathek navigieren möchtest.</string>
+    <string name="setup_compact_mode">Kompaktmodus</string>
+    <string name="setup_library_layout_footer">Du kannst dies später unter Einstellungen &gt; Darstellung &gt; Mediathek-Navigation ändern.</string>
+    <string name="tab_library">Mediathek</string>
+    <string name="tab_songs">SONGS</string>
+    <string name="tab_albums">ALBEN</string>
+    <string name="tab_artists">KÜNSTLER</string>
+    <string name="setup_all_set_title">Alles bereit!</string>
+    <string name="setup_all_set_body">Du kannst jetzt deine Musik genießen.</string>
+    <string name="setup_restore_backup_title">Sicherung wiederherstellen</string>
+    <string name="setup_restore_backup_subtitle">Prüfe, was du importieren möchtest, bevor du die Einrichtung abschließt.</string>
+    <string name="setup_modules_selected_format">%1$d von %2$d Modulen ausgewählt</string>
+    <string name="setup_backup_created_format">Erstellt am %1$s</string>
+    <string name="setup_backup_from_version">Sicherung von %1$s</string>
+    <string name="unknown_version">Unbekannte Version</string>
+    <string name="setup_lets_go">Los geht’s!</string>
+    <string name="setup_step_format">Schritt %1$d von %2$d</string>
+    <string name="setup_app_navigation_title">App-Navigation</string>
+    <string name="setup_app_navigation_subtitle">Wähle den Stil der unteren Navigationsleiste.</string>
+    <string name="setup_navbar_default_style">Standardstil</string>
+    <string name="setup_navbar_footer">Du kannst dies später unter Einstellungen &gt; Darstellung &gt; Navigationsleistenstil ändern.</string>
+    <string name="skip_for_now">Vorerst überspringen</string>
+    <string name="skip_not_now">Überspringen / Nicht jetzt</string>
+    <string name="restoring">Wird wiederhergestellt</string>
+    <string name="restore_selected">Ausgewählte wiederherstellen</string>
+    <string name="customize_corner_radius">Eckenradius anpassen</string>
+    <string name="toast_grant_permission_first">Bitte erteile zuerst die erforderliche Berechtigung.</string>
+    <string name="toast_grant_all_permissions">Bitte erteile alle erforderlichen Berechtigungen.</string>
+    <string name="toast_grant_storage_first">Erteile zuerst die Speicherberechtigungen</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_expand_menu">Menü erweitern</string>
+    <string name="cd_next_step">Weiter</string>
+    <string name="cd_finish">Fertig</string>
+    <string name="cd_close">Schließen</string>
+    <string name="cd_remove">Entfernen</string>
+    <string name="cd_add_word_delimiter">Worttrenner hinzufügen</string>
+    <string name="cd_reset_defaults">Standardwerte zurücksetzen</string>
+
+    <!-- Setup (additional literals) -->
+    <string name="setup_excluded_folders_title">Ausgeschlossene Ordner</string>
+    <string name="setup_excluded_folders_description">Standardmäßig werden alle Ordner gescannt. Wähle Orte aus, die beim Aufbau deiner Mediathek ignoriert werden sollen.</string>
+    <string name="setup_choose_folders_ignore">Ordner zum Ignorieren auswählen</string>
+    <string name="setup_permission_media_title">Medienberechtigung</string>
+    <string name="setup_permission_media_description">Pixer benötigt Zugriff auf deine Audiodateien, um deine Musikmediathek aufzubauen.</string>
+    <string name="setup_permission_granted">Berechtigung erteilt</string>
+    <string name="setup_grant_media_permission">Medienberechtigung erteilen</string>
+    <string name="setup_permission_notifications_title">Benachrichtigungen</string>
+    <string name="setup_permission_notifications_description">Aktiviere Benachrichtigungen, um deine Musik über den Sperrbildschirm und die Benachrichtigungsleiste zu steuern.</string>
+    <string name="setup_enable_notifications">Benachrichtigungen aktivieren</string>
+    <string name="setup_permission_alarms_title">Wecker &amp; Erinnerungen</string>
+    <string name="setup_permission_alarms_description">Optional, aber empfohlen, wenn du den Sleep-Timer nutzt und möchtest, dass Pixer die Wiedergabe genau pünktlich beendet.</string>
+    <string name="setup_grant_permission_generic">Berechtigung erteilen</string>
+    <string name="setup_backup_have_title">Hast du eine Sicherung?</string>
+    <string name="setup_backup_have_description">Wenn du bereits eine Pixer-Sicherung hast, stelle sie jetzt wieder her und überspringe den Großteil der restlichen Einrichtung auf diesem Gerät.</string>
+    <string name="setup_inspecting_backup">Sicherung wird geprüft</string>
+    <string name="setup_restoring_backup">Sicherung wird wiederhergestellt</string>
+    <string name="setup_import_backup">Sicherung importieren</string>
+    <string name="setup_theme_dark_title">Dunkel</string>
+    <string name="setup_theme_dark_description">Das standardmäßige dunkle Material-3-Design für Pixer.</string>
+    <string name="setup_theme_light_title">Hell</string>
+    <string name="setup_theme_light_description">Ein helleres Material-3-Design für die gesamte App.</string>
+    <string name="setup_theme_follow_title">System folgen</string>
+    <string name="setup_theme_follow_description">Übernimmt die aktuelle Darstellungseinstellung deines Telefons.</string>
+    <string name="setup_compact_mode_pill_hint">Minimale Pillen-Navigation wird verwendet</string>
+    <string name="setup_compact_mode_tab_hint">Standard-Tab-Leiste wird verwendet</string>
+    <string name="setup_preview_songs_label">Songs</string>
+    <string name="setup_nav_floating_pill_description">Schwebende Pille mit abgerundeten Ecken</string>
+    <string name="setup_nav_full_width_description">Standardleiste in voller Breite</string>
+
+    <!-- Delete song (Material dialog from ViewModel) -->
+    <string name="dialog_delete_song_title">Song löschen?</string>
+    <string name="dialog_delete_song_message">„%1$s“ von %2$s\n\nDieser Song wird dauerhaft von deinem Gerät gelöscht und kann nicht wiederhergestellt werden.</string>
+
+    <!-- Home / detail shared -->
+    <string name="home_your_mix_title">Dein\nMix</string>
+    <string name="home_empty_placeholder_title">Noch keine Daten vorhanden</string>
+    <string name="home_empty_placeholder_subtitle">Dein Mix erscheint hier, sobald Pixer Songs findet oder eine Quelle synchronisiert.</string>
+    <string name="home_empty_placeholder_refresh">Aktualisieren</string>
+    <string name="cd_shuffle_play">Shuffle-Wiedergabe</string>
+    <string name="cd_album_art_for_title">Albumcover für %1$s</string>
+    <string name="cd_options">Optionen</string>
+    <string name="genre_quick_fill">Genre schnell füllen</string>
+    <string name="cd_generic_artist">Allgemeiner Künstler</string>
+    <string name="cd_play_album">Album abspielen</string>
+    <string name="cd_shuffle_play_album">Album im Shuffle abspielen</string>
+    <string name="album_cover_for">Cover von %1$s</string>
+    <string name="album_detail_meta_line">%1$s · %2$s</string>
+    <string name="mashup_cd_play_pause">Wiedergabe/Pause</string>
+    <string name="cd_song_cover">Song-Cover</string>
+
+    <!-- Crash report dialog -->
+    <string name="crash_report_title">Hoppla! Etwas ist schiefgelaufen</string>
+    <string name="crash_report_subtitle">Die App ist während deiner letzten Sitzung abgestürzt. Hilf uns, das zu beheben, indem du den Absturzbericht teilst.</string>
+    <string name="crash_report_date_line">Datum: %1$s</string>
+    <string name="crash_report_error_label">Fehler:</string>
+    <string name="crash_report_stack_preview_label">Stacktrace (Vorschau):</string>
+    <string name="crash_report_clipboard_label">Absturzprotokoll</string>
+    <string name="toast_crash_log_copied">Absturzprotokoll in die Zwischenablage kopiert</string>
+    <string name="crash_report_share_subject">Pixer-Absturzbericht</string>
+    <string name="crash_report_share_chooser">Absturzbericht teilen</string>
+    <string name="action_copy">Kopieren</string>
+    <string name="action_share">Teilen</string>
+
+    <!-- Search screen -->
+    <string name="search_placeholder">Suchen…</string>
+    <string name="cd_search_icon">Suche</string>
+    <string name="cd_clear_search_query">Suche löschen</string>
+    <string name="recent_searches">Letzte Suchen</string>
+    <string name="clear_all">Alle löschen</string>
+    <string name="cd_search_history_icon">Verlauf</string>
+    <string name="cd_delete_search_history_item">Eintrag aus dem Suchverlauf löschen</string>
+    <string name="cd_no_search_results">Keine Ergebnisse</string>
+    <string name="search_no_results_for_query">Keine Ergebnisse für „%1$s“</string>
+    <string name="search_nothing_found">Nichts gefunden</string>
+    <string name="search_try_different_or_filters">Versuche es mit einem anderen Suchbegriff oder prüfe deine Filter.</string>
+    <string name="search_no_results_found">Keine Ergebnisse gefunden.</string>
+
+    <!-- Genre browse -->
+    <string name="browse_by_genre">Nach Genre stöbern</string>
+    <string name="no_genres_available">Keine Genres verfügbar.</string>
+
+    <!-- About -->
+    <string name="about_app_name">Pixer</string>
+    <string name="about_tagline">Ein kostenloser, quelloffener alternativer Client für Deezer.</string>
+    <string name="about_version_format">Version v%1$s</string>
+    <string name="about_contributions_format">%1$d Beitr.</string>
+    <string name="screen_about">Über</string>
+    <string name="about_maintainer_title">Maintainer</string>
+    <string name="about_maintainer_subtitle">Betreuung der FOSS- und der originalen Nicht-FOSS-Version.</string>
+    <string name="about_signal_open_source">Open Source</string>
+    <string name="about_signal_community_first">Community zuerst</string>
+    <string name="about_signal_material3">Material 3 Expressive</string>
+    <string name="cd_open_github_profile">GitHub-Profil öffnen</string>
+    <string name="cd_open_telegram_profile">Telegram-Profil öffnen</string>
+    <string name="cd_contributor_avatar">Avatar von %1$s</string>
+    <string name="cd_contributor_icon">Symbol von %1$s</string>
+
+    <!-- Streaming / cloud dashboards -->
+    <string name="screen_subsonic_dashboard_title">Subsonic</string>
+    <string name="dash_playlists_synced_count">%1$d Playlists synchronisiert</string>
+    <string name="dash_folders_synced_count">%1$d Ordner synchronisiert</string>
+    <string name="dash_title_playlists">Playlists</string>
+    <string name="dash_library_playlist_title">Mediathek</string>
+    <string name="dash_music_folders">Musikordner</string>
+    <string name="dash_action_sync">Sync</string>
+    <string name="dash_playlists_empty_title">Noch keine Playlists synchronisiert</string>
+    <string name="dash_playlists_empty_hint_subsonic">Tippe auf „Sync“, um deine Playlists abzurufen</string>
+    <string name="dash_playlists_empty_hint_jellyfin">Tippe auf „Sync“, um deine Jellyfin-Playlists abzurufen</string>
+    <string name="dash_no_folders_yet">Noch keine Ordner hinzugefügt</string>
+    <string name="dash_quick_actions">Schnellaktionen</string>
+    <string name="dash_quick_actions_subsonic_subtitle">Verwalte Navidrome, Airsonic und andere Subsonic-kompatible Server.</string>
+    <string name="dash_quick_actions_jellyfin_subtitle">Verwalte die Verbindung zu deinem Jellyfin-Server.</string>
+    <string name="dash_status_syncing">Synchronisierung läuft</string>
+    <string name="dash_action_sync_library">Mediathek synchronisieren</string>
+    <string name="dash_action_disconnect">Trennen</string>
+    <string name="dash_status_syncing_library">Mediathek wird synchronisiert…</string>
+    <string name="dash_status_fetching_playlists">Playlists werden abgerufen…</string>
+    <string name="dash_status_syncing_playlist_format">Playlist wird synchronisiert: %1$s</string>
+    <string name="dash_status_updating_local">Lokale Mediathek wird aktualisiert…</string>
+    <string name="dash_status_sync_complete">Synchronisierung abgeschlossen</string>
+    <string name="dash_status_fetching_albums">Albumliste wird abgerufen…</string>
+    <string name="dash_status_fetching_songs_from_format">Songs von %1$s werden abgerufen…</string>
+    <string name="dash_status_saving_songs_format">%1$d Songs werden in der Datenbank gespeichert…</string>
+    <string name="dash_status_no_songs_found">Keine Mediathek-Songs gefunden</string>
+    <string name="dash_status_library_sync_complete">Mediathek-Synchronisierung abgeschlossen</string>
+    <string name="dash_song_count">%1$d Songs</string>
+    <string name="cd_sync">Sync</string>
+    <string name="cd_sync_all">Alle synchronisieren</string>
+    <string name="cd_logout">Abmelden</string>
+    <string name="cd_sync_all_playlists">Alle Playlists synchronisieren</string>
+    <string name="error_with_message_format">Fehler: %1$s</string>
+    <string name="sync_status_syncing_ellipsis">Synchronisierung läuft…</string>
+    <string name="cd_user_avatar">Nutzer-Avatar</string>
+    <string name="toast_playlist_created">Playlist erfolgreich erstellt</string>
+    <string name="toast_added_to_queue">Zur Warteschlange hinzugefügt</string>
+    <string name="toast_playing_next">Wird als Nächstes abgespielt</string>
+    <string name="error_share_song_format">Song konnte nicht geteilt werden: %1$s</string>
+</resources>

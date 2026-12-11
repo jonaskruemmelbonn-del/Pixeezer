@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_back">Zurück</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_shuffle">Shuffle</string>
+    <string name="common_delete">Löschen</string>
+    <string name="common_playlist">Playlist</string>
+    <string name="common_play">Abspielen</string>
+    <string name="playlist_action_add_songs">Hinzufügen</string>
+    <string name="playlist_action_delete_playlist">Playlist löschen</string>
+    <string name="playlist_action_edit_playlist">Playlist bearbeiten</string>
+    <string name="playlist_action_export_playlist">Playlist exportieren</string>
+    <string name="playlist_action_play_it">Jetzt abspielen</string>
+    <string name="playlist_action_remove_songs">Entfernen</string>
+    <string name="playlist_action_reorder_songs">Neu anordnen</string>
+    <string name="playlist_action_set_default_transition">Standardübergang festlegen</string>
+    <string name="playlist_cd_add_songs">Songs hinzufügen</string>
+    <string name="playlist_cd_remove_songs">Songs entfernen</string>
+    <string name="playlist_cd_reorder_songs">Songs neu anordnen</string>
+    <string name="playlist_dialog_delete_body">Möchtest du diese Playlist wirklich löschen?</string>
+    <string name="playlist_dialog_delete_title">Playlist löschen?</string>
+    <string name="playlist_empty_add_hint">Tippe auf „Songs hinzufügen“, um zu beginnen.</string>
+    <string name="playlist_empty_folder_label">Dieser Ordner enthält keine Songs.</string>
+    <string name="playlist_empty_title">Diese Playlist ist leer.</string>
+    <string name="playlist_more_options_title">Weitere Optionen</string>
+    <string name="playlist_options_title">Playlist-Optionen</string>
+    <string name="playlist_song_duration_line">%1$s • %2$s</string>
+    <string name="playlist_sort_songs_title">Songs sortieren</string>
+    <string name="library_toast_added_to_queue">Zur Warteschlange hinzugefügt</string>
+    <string name="library_toast_playing_next">Wird als Nächstes abgespielt</string>
+</resources>
