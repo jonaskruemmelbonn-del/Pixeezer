@@ -1526,6 +1526,17 @@ fun LyricLineRow(
             }
         }
 
+        val wordEndTimes = remember(sanitizedWords, lineEndTime) {
+            val ws = requireNotNull(sanitizedWords)
+            ws.mapIndexed { index, w ->
+                normalizeWordEndTime(
+                    currentWordTimeMs = w.time.toLong(),
+                    nextWordTimeMs = ws.getOrNull(index + 1)?.time?.toLong() ?: lineEndTime,
+                    lineEndTimeMs = lineEndTime
+                )
+            }
+        }
+
         Column(
             modifier = animatedModifier
                 .fillMaxWidth()
@@ -1544,17 +1555,33 @@ fun LyricLineRow(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 sanitizedWordClusters.forEach { cluster ->
-                    cluster.words.forEachIndexed { clusterOffset, word ->
-                        val wordIndex = cluster.startIndex + clusterOffset
-                        key("${line.time}_${word.time}_${word.word}_$wordIndex") {
-                            LyricWordSpan(
-                                word = word,
-                                isHighlighted = isCurrentLine && wordIndex == highlightedWordIndex,
-                                useAnimatedLyrics = useAnimatedLyrics,
-                                style = style,
-                                highlightedColor = accentColor,
-                                unhighlightedColor = unhighlightedColor
-                            )
+                    // Syllables of one word stay glued together; only whole words get spacing.
+                    Row {
+                        cluster.words.forEachIndexed { clusterOffset, word ->
+                            val wordIndex = cluster.startIndex + clusterOffset
+                            key("${line.time}_${word.time}_${word.word}_$wordIndex") {
+                                // Smooth left-to-right fill (letter-accurate). Words already sung stay highlighted.
+                                val sweep = if (isCurrentLine) {
+                                    val start = word.time.toLong()
+                                    val end = wordEndTimes[wordIndex]
+                                    when {
+                                        position <= start -> 0f
+                                        position >= end -> 1f
+                                        else -> (position - start).toFloat() / (end - start).toFloat()
+                                    }
+                                } else {
+                                    null
+                                }
+                                LyricWordSpan(
+                                    word = word,
+                                    isHighlighted = isCurrentLine && wordIndex == highlightedWordIndex,
+                                    useAnimatedLyrics = useAnimatedLyrics,
+                                    style = style,
+                                    highlightedColor = accentColor,
+                                    unhighlightedColor = unhighlightedColor,
+                                    sweepProgress = sweep
+                                )
+                            }
                         }
                     }
                 }
@@ -1591,7 +1618,8 @@ fun LyricWordSpan(
     style: TextStyle,
     highlightedColor: Color,
     unhighlightedColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sweepProgress: Float? = null
 ) {
     val wordAnimSpec = if (useAnimatedLyrics) spring<Float>(
         stiffness = Spring.StiffnessVeryLow,
@@ -1629,10 +1657,26 @@ fun LyricWordSpan(
             color = Color.Transparent,
             fontWeight = FontWeight.Bold,
         )
+        val sweepBrush = remember(sweepProgress, highlightedColor, unhighlightedColor) {
+            sweepProgress?.let { progress ->
+                val feather = 0.15f
+                val right = (progress * (1f + feather)).coerceIn(0f, 1f)
+                val left = (progress * (1f + feather) - feather).coerceIn(0f, right)
+                object : androidx.compose.ui.graphics.ShaderBrush() {
+                    override fun createShader(size: androidx.compose.ui.geometry.Size): androidx.compose.ui.graphics.Shader =
+                        androidx.compose.ui.graphics.LinearGradientShader(
+                            from = Offset.Zero,
+                            to = Offset(size.width, 0f),
+                            colors = listOf(highlightedColor, highlightedColor, unhighlightedColor, unhighlightedColor),
+                            colorStops = listOf(0f, left, right, 1f)
+                        )
+                }
+            }
+        }
         Text(
             text = word.word,
-            style = style,
-            color = color,
+            style = if (sweepBrush != null) style.copy(brush = sweepBrush) else style,
+            color = if (sweepBrush != null) Color.Unspecified else color,
             fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Normal,
             modifier = Modifier.graphicsLayer {
                 scaleX = scale
