@@ -184,7 +184,7 @@ class DeezerGatewayRepository @Inject constructor(
     }
 
     suspend fun getHomeMixSeeds(): List<GwSong> {
-        val gatewayInput = """{"VERSION":"2.5","LANG":"fr","timezone_offset":"2","FROM_ONBOARDING":false,"SUPPORT":{"deeplink-list":["deeplink"],"ads":["native"],"large-card":["artist","external-link","video-link","album","radio","livestream","show","app","playlist","track","generic"],"horizontal-grid":["smarttracklist","artist","livestream","show","track","generic","external-link","video-link","album","radio","playlist","flow","channel"],"grid-preview-one":["smarttracklist","artist","livestream","show","track","generic","page","external-link","video-link","album","radio","playlist","flow","channel"],"list":["artist","episode","album","radio","playlist","track","generic","channel"],"mini-banner":["external-link"],"horizontal-list":["track"],"highlight":["artist","album","radio","livestream","playlist","generic"],"slideshow":["artist","external-link","video-link","album","radio","livestream","show","playlist","channel"],"event-card":["live-event"],"small-horizontal-grid":["artist","external-link","livestream","album","radio","show","playlist","generic","flow","channel"],"grid":["smarttracklist","artist","livestream","show","track","generic","page","external-link","video-link","album","radio","playlist","flow","channel"],"message":["conversion","call_onboarding","braze","quick-access"],"long-card-horizontal-grid":["video-link","album","livestream","radio","show","playlist","generic"],"item-highlight":["radio"]},"OPTIONS":[],"page":"home"}"""
+        val gatewayInput = """{"VERSION":"2.5","LANG":"${deezerGatewayLang()}","timezone_offset":"2","FROM_ONBOARDING":false,"SUPPORT":{"deeplink-list":["deeplink"],"ads":["native"],"large-card":["artist","external-link","video-link","album","radio","livestream","show","app","playlist","track","generic"],"horizontal-grid":["smarttracklist","artist","livestream","show","track","generic","external-link","video-link","album","radio","playlist","flow","channel"],"grid-preview-one":["smarttracklist","artist","livestream","show","track","generic","page","external-link","video-link","album","radio","playlist","flow","channel"],"list":["artist","episode","album","radio","playlist","track","generic","channel"],"mini-banner":["external-link"],"horizontal-list":["track"],"highlight":["artist","album","radio","livestream","playlist","generic"],"slideshow":["artist","external-link","video-link","album","radio","livestream","show","playlist","channel"],"event-card":["live-event"],"small-horizontal-grid":["artist","external-link","livestream","album","radio","show","playlist","generic","flow","channel"],"grid":["smarttracklist","artist","livestream","show","track","generic","page","external-link","video-link","album","radio","playlist","flow","channel"],"message":["conversion","call_onboarding","braze","quick-access"],"long-card-horizontal-grid":["video-link","album","livestream","radio","show","playlist","generic"],"item-highlight":["radio"]},"OPTIONS":[],"page":"home"}"""
         val result = call("app_page_get", gatewayInput = gatewayInput) ?: return emptyList()
         val page = gson.fromJson(result, GwPageResult::class.java) ?: return emptyList()
         val section = page.sections?.firstOrNull { it.title?.startsWith("Mixes inspir") == true } ?: return emptyList()
@@ -196,4 +196,10 @@ class DeezerGatewayRepository @Inject constructor(
             ?: return emptyList()
         return gson.fromJson(result, GwSongListResult::class.java)?.data ?: emptyList()
     }
+}
+
+/** Sprache der Deezer-Inhalte: folgt der App-/Systemsprache, sonst Englisch. */
+private fun deezerGatewayLang(): String {
+    val lang = java.util.Locale.getDefault().language
+    return if (lang in setOf("fr", "en", "de", "es", "it", "pt", "nl", "pl", "ru", "tr")) lang else "en"
 }

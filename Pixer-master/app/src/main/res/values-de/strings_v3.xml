@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_based_on_listening">Basierend auf deinen zuletzt gehörten Songs</string>
+    <string name="unknown_track">Unbekannter Titel</string>
+    <string name="unknown">Unbekannt</string>
+    <string name="lyrics_import_no_song">Kein Song für den Songtext-Import ausgewählt.</string>
+    <string name="lyrics_import_read_error">Fehler beim Lesen der Datei.</string>
+    <string name="update_channel_name">App-Updates</string>
+    <string name="update_notification_body_format">Pixeezer %1$s kann installiert werden.</string>
+    <string name="update_version_chip_format">%1$s → %2$s</string>
+    <string name="update_whats_new">Das ist neu</string>
+    <string name="update_button_downloading">Wird geladen…</string>
+    <string name="update_button_install">Jetzt installieren</string>
+    <string name="update_button_retry">Erneut versuchen</string>
+    <string name="update_background_title">Im Hintergrund prüfen</string>
+    <string name="update_background_desc">Prüft etwa alle 12 Stunden und benachrichtigt dich</string>
+</resources>

@@ -543,7 +543,7 @@ private fun DefaultHomeLayout(
                         DailyMixSection(
                             songs = discoveryTracks.toImmutableList(),
                             title = stringResource(R.string.home_your_discovery),
-                            subtitle = yourDiscovery?.attributes?.description ?: "Based on your recent listening",
+                            subtitle = yourDiscovery?.attributes?.description ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.home_based_on_listening),
                             onClickOpen = {
                                 navController.navigate(Screen.SmartTrackList.createRoute("discovery"))
                             },
@@ -940,14 +940,14 @@ fun DeezerHomeTrackItem(track: DeezerTrack, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = track.attributes?.title ?: "Unknown Track",
+            text = track.attributes?.title ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.unknown_track),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = track.attributes?.artistName ?: "Unknown Artist",
+            text = track.attributes?.artistName ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.unknown_artist),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -1067,7 +1067,7 @@ fun DeezerHomePlaylistItem(
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = playlist.attributes?.title ?: playlist.attributes?.name ?: "Unknown",
+            text = playlist.attributes?.title ?: playlist.attributes?.name ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.unknown),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 2,

@@ -432,7 +432,7 @@ fun DeezerHomeLayout(
                     DailyMixSection(
                         songs = discoveryTracks.toImmutableList(),
                         title = stringResource(R.string.home_your_discovery),
-                        subtitle = yourDiscovery?.attributes?.description ?: "Based on your recent listening",
+                        subtitle = yourDiscovery?.attributes?.description ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.home_based_on_listening),
                         onClickOpen = { navController.navigate(Screen.SmartTrackList.createRoute("discovery")) },
                         onNavigateToAlbum = { song ->
                             navController.navigateSafelyReplacing(

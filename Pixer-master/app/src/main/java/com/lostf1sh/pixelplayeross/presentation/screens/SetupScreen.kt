@@ -607,10 +607,10 @@ fun WelcomePage() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.setup_beta_symbol),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Black
+                androidx.compose.material3.Icon(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_music_note_2),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(R.string.setup_beta_label),

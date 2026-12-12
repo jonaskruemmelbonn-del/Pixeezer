@@ -138,10 +138,10 @@ fun HomeGradientTopBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.presentation_batch_g_topbar_beta_letter),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Black
+                        androidx.compose.material3.Icon(
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_music_note_2),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = stringResource(R.string.presentation_batch_g_topbar_beta),

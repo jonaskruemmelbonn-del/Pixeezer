@@ -296,51 +296,14 @@ class MainActivity : ComponentActivity() {
                     }
 
                     val updateAvailable by mainViewModel.updateAvailable.collectAsStateWithLifecycle()
-                    if (updateAvailable != null) {
-                        androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { mainViewModel.dismissUpdate() },
-                            title = { Text(stringResource(R.string.update_dialog_title)) },
-                            text = {
-                                Column {
-                                    Text(stringResource(R.string.update_dialog_body_format, updateAvailable?.tagName ?: ""))
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(stringResource(R.string.update_dialog_whats_new_format, updateAvailable?.body ?: stringResource(R.string.update_dialog_default_notes)))
-                                }
-                            },
-                            confirmButton = {
-                                val updState by mainViewModel.appUpdater.state.collectAsStateWithLifecycle()
-                                androidx.compose.material3.TextButton(
-                                    enabled = updState !is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Downloading,
-                                    onClick = {
-                                        val rel = updateAvailable
-                                        if (rel != null) {
-                                            if (updState is com.lostf1sh.pixelplayeross.data.repository.UpdateState.ReadyToInstall) {
-                                                mainViewModel.appUpdater.install()
-                                            } else {
-                                                mainViewModel.appUpdater.downloadAndInstall(rel)
-                                            }
-                                        }
-                                    }
-                                ) {
-                                    val st = updState
-                                    Text(
-                                        when (st) {
-                                            is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Downloading ->
-                                                stringResource(R.string.update_downloading_format, (st.progress * 100).toInt())
-                                            else -> stringResource(R.string.update_dialog_update_button)
-                                        }
-                                    )
-                                }
-                            },
-                            dismissButton = {
-                                androidx.compose.material3.TextButton(
-                                    onClick = { 
-                                        mainViewModel.dismissUpdate()
-                                    }
-                                ) {
-                                    Text(stringResource(R.string.update_dialog_later_button))
-                                }
-                            }
+                    updateAvailable?.let { rel ->
+                        val updState by mainViewModel.appUpdater.state.collectAsStateWithLifecycle()
+                        com.lostf1sh.pixelplayeross.presentation.components.UpdateDialog(
+                            release = rel,
+                            state = updState,
+                            onUpdate = { mainViewModel.appUpdater.downloadAndInstall(rel) },
+                            onInstall = { mainViewModel.appUpdater.install() },
+                            onDismiss = { mainViewModel.dismissUpdate() }
                         )
                     }
                 }

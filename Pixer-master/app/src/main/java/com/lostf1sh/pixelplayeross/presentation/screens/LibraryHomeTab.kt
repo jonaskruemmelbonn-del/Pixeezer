@@ -96,13 +96,13 @@ fun DeezerTrackItem(track: DeezerTrack, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = track.attributes?.title ?: "Unknown",
+            text = track.attributes?.title ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.unknown),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = track.attributes?.artistName ?: "Unknown",
+            text = track.attributes?.artistName ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.unknown),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -128,7 +128,7 @@ fun DeezerPlaylistItem(playlist: DeezerPlaylist, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = playlist.attributes?.name ?: "Unknown",
+            text = playlist.attributes?.name ?: androidx.compose.ui.res.stringResource(com.lostf1sh.pixelplayeross.R.string.unknown),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

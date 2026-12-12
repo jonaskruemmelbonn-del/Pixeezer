@@ -42,6 +42,20 @@ class AppUpdater @Inject constructor(
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
+    private val prefs = context.getSharedPreferences("update_prefs", Context.MODE_PRIVATE)
+    private val _backgroundCheck = MutableStateFlow(prefs.getBoolean("background_check", true))
+    val backgroundCheck: StateFlow<Boolean> = _backgroundCheck.asStateFlow()
+
+    init {
+        com.lostf1sh.pixelplayeross.data.worker.UpdateCheckWorker.schedule(context, _backgroundCheck.value)
+    }
+
+    fun setBackgroundCheck(enabled: Boolean) {
+        prefs.edit().putBoolean("background_check", enabled).apply()
+        _backgroundCheck.value = enabled
+        com.lostf1sh.pixelplayeross.data.worker.UpdateCheckWorker.schedule(context, enabled)
+    }
+
     private val apkFile: File
         get() = File(File(context.cacheDir, "updates").apply { mkdirs() }, "pixeezer-update.apk")
 
