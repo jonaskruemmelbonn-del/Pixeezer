@@ -613,6 +613,20 @@ fun SettingsCategoryScreen(
 
                             SettingsSubsection(title = stringResource(R.string.setcat_lyrics_screen)) {
                                 SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_word_sync_lyrics_title),
+                                    subtitle = stringResource(R.string.setcat_word_sync_lyrics_subtitle),
+                                    checked = uiState.wordSyncLyricsEnabled,
+                                    onCheckedChange = { settingsViewModel.setWordSyncLyricsEnabled(it) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_external_lyrics_title),
+                                    subtitle = stringResource(R.string.setcat_external_lyrics_subtitle),
+                                    checked = uiState.externalLyricsEnabled,
+                                    onCheckedChange = { settingsViewModel.setExternalLyricsEnabled(it) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                                SwitchSettingItem(
                                     title = stringResource(R.string.setcat_immersive_lyrics_title),
                                     subtitle = stringResource(R.string.setcat_immersive_lyrics_subtitle),
                                     checked = uiState.immersiveLyricsEnabled,

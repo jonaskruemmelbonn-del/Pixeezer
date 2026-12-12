@@ -580,7 +580,7 @@ constructor(
 
     val wordSyncLyricsEnabledFlow: Flow<Boolean> =
             dataStore.data.map { preferences ->
-                preferences[PreferencesKeys.WORD_SYNC_LYRICS_ENABLED] ?: false
+                preferences[PreferencesKeys.WORD_SYNC_LYRICS_ENABLED] ?: true
             }.distinctUntilChanged()
 
     suspend fun setWordSyncLyricsEnabled(enabled: Boolean) {
