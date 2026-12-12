@@ -50,8 +50,7 @@ class ExternalPlayerActivity : ComponentActivity() {
             val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.FOLLOW_SYSTEM)
             val useDarkTheme = resolveUseDarkTheme(appThemeMode, systemDarkTheme)
             val appSkin = resolveAppSkin(appThemeMode)
-            val useSystemFont by themePreferencesRepository.useSystemFontFlow.collectAsStateWithLifecycle(initialValue = false)
-            PixelPlayerTheme(darkTheme = useDarkTheme, skin = appSkin, useSystemFont = useSystemFont) {
+            PixelPlayerTheme(darkTheme = useDarkTheme, skin = appSkin) {
                 ExternalPlayerOverlay(
                     playerViewModel = playerViewModel,
                     onDismiss = { finish() },

@@ -141,7 +141,6 @@ fun PixelPlayerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     skin: AppSkin = AppSkin.DEFAULT,
     colorSchemePairOverride: ColorSchemePair? = null,
-    useSystemFont: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -166,8 +165,7 @@ fun PixelPlayerTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-    val baseTypography = if (skin == AppSkin.DEEZER) DeezerTypography else Typography
-    val finalTypography = if (useSystemFont) baseTypography.withFontFamily(androidx.compose.ui.text.font.FontFamily.Default) else baseTypography
+    val finalTypography = if (skin == AppSkin.DEEZER) DeezerTypography else Typography
 
     PixelPlayerStatusBarStyle(
         color = finalColorScheme.background,
@@ -183,23 +181,3 @@ fun PixelPlayerTheme(
         )
     }
 }
-
-/** Ersetzt in allen Material-Textstilen die Schriftfamilie (z.B. durch die System-Schrift). */
-fun androidx.compose.material3.Typography.withFontFamily(family: androidx.compose.ui.text.font.FontFamily): androidx.compose.material3.Typography =
-    androidx.compose.material3.Typography(
-        displayLarge = displayLarge.copy(fontFamily = family),
-        displayMedium = displayMedium.copy(fontFamily = family),
-        displaySmall = displaySmall.copy(fontFamily = family),
-        headlineLarge = headlineLarge.copy(fontFamily = family),
-        headlineMedium = headlineMedium.copy(fontFamily = family),
-        headlineSmall = headlineSmall.copy(fontFamily = family),
-        titleLarge = titleLarge.copy(fontFamily = family),
-        titleMedium = titleMedium.copy(fontFamily = family),
-        titleSmall = titleSmall.copy(fontFamily = family),
-        bodyLarge = bodyLarge.copy(fontFamily = family),
-        bodyMedium = bodyMedium.copy(fontFamily = family),
-        bodySmall = bodySmall.copy(fontFamily = family),
-        labelLarge = labelLarge.copy(fontFamily = family),
-        labelMedium = labelMedium.copy(fontFamily = family),
-        labelSmall = labelSmall.copy(fontFamily = family)
-    )

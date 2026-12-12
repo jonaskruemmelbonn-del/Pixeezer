@@ -515,21 +515,6 @@ fun SettingsCategoryScreen(
                                 )
                             }
 
-                            val useSystemFont by settingsViewModel.useSystemFont.collectAsStateWithLifecycle()
-                            SettingsSubsection(title = stringResource(R.string.setcat_font_section)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(R.string.setcat_font_label),
-                                    description = stringResource(R.string.setcat_font_desc),
-                                    options = mapOf(
-                                        "app" to stringResource(R.string.setcat_font_app),
-                                        "system" to stringResource(R.string.setcat_font_system)
-                                    ),
-                                    selectedKey = if (useSystemFont) "system" else "app",
-                                    onSelectionChanged = { settingsViewModel.setUseSystemFont(it == "system") },
-                                    leadingIcon = { Icon(Icons.Outlined.Language, null, tint = MaterialTheme.colorScheme.secondary) }
-                                )
-                            }
-
                             SettingsSubsection(title = stringResource(R.string.setcat_global_theme)) {
                                 ThemeSelectorItem(
                                     label = stringResource(R.string.setcat_app_theme_label),

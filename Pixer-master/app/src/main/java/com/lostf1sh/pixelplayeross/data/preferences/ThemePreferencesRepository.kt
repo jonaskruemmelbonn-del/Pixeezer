@@ -30,17 +30,6 @@ class ThemePreferencesRepository @Inject constructor(
         val ALBUM_ART_COLOR_ACCURACY = intPreferencesKey("album_art_color_accuracy_v1")
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val LAUNCHER_ICON = stringPreferencesKey("launcher_icon_v1")
-        val USE_SYSTEM_FONT = androidx.datastore.preferences.core.booleanPreferencesKey("use_system_font_v1")
-    }
-
-    val useSystemFontFlow: Flow<Boolean> = dataStore.data.map { preferences ->
-        preferences[Keys.USE_SYSTEM_FONT] ?: false
-    }
-
-    suspend fun setUseSystemFont(enabled: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[Keys.USE_SYSTEM_FONT] = enabled
-        }
     }
 
     val launcherIconFlow: Flow<String> = dataStore.data.map { preferences ->
