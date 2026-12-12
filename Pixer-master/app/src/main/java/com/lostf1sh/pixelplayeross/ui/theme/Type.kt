@@ -15,43 +15,15 @@ import com.lostf1sh.pixelplayeross.R
 
 // Title typography uses the bundled variable font so it never depends on a
 // downloadable-font provider at runtime.
-@OptIn(ExperimentalTextApi::class)
+// Feste Schriftschnitte (aus der Variablen-Schrift erzeugt): sehen auf jedem Android-Handy gleich aus.
 val MontserratFamily = FontFamily(
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Black,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Black.weight))
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.ExtraBold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.ExtraBold.weight))
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Bold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Bold.weight))
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.SemiBold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.SemiBold.weight))
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Medium.weight))
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Normal.weight))
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Light,
-        variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Light.weight))
-    ),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w900, FontWeight.Black),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w800, FontWeight.ExtraBold),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w700, FontWeight.Bold),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w600, FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w500, FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w400, FontWeight.Normal),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w300, FontWeight.Light),
 )
 
 val ExpTitleTypography = Typography(
@@ -87,48 +59,13 @@ val ExpTitleTypography = Typography(
 // Bundled variable font with rounded axis for a soft title style.
 private const val RoundedSansFlexRond = 100f
 
-@OptIn(ExperimentalTextApi::class)
+// Feste Schriftschnitte (aus der Variablen-Schrift erzeugt): sehen auf jedem Android-Handy gleich aus.
 val RoundedSans = FontFamily(
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Light,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Light.weight),
-            FontVariation.Setting("ROND", RoundedSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Normal,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Normal.weight),
-            FontVariation.Setting("ROND", RoundedSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Medium.weight),
-            FontVariation.Setting("ROND", RoundedSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.SemiBold,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.SemiBold.weight),
-            FontVariation.Setting("ROND", RoundedSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Bold,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Bold.weight),
-            FontVariation.Setting("ROND", RoundedSansFlexRond)
-        )
-    ),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r100_w300, FontWeight.Light),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r100_w400, FontWeight.Normal),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r100_w500, FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r100_w600, FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r100_w700, FontWeight.Bold),
 )
 
 // Typography - Use friendly and modern fonts.
@@ -245,56 +182,14 @@ val Typography = Typography(
 // toward 0 instead of 100 for sharper, less bubbly letterforms closer to Deezer's bold headers.
 private const val DeezerSansFlexRond = 0f
 
-@OptIn(ExperimentalTextApi::class)
+// Feste Schriftschnitte (aus der Variablen-Schrift erzeugt): sehen auf jedem Android-Handy gleich aus.
 val DeezerSansFamily = FontFamily(
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Light,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Light.weight),
-            FontVariation.Setting("ROND", DeezerSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Normal,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Normal.weight),
-            FontVariation.Setting("ROND", DeezerSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Medium.weight),
-            FontVariation.Setting("ROND", DeezerSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.SemiBold,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.SemiBold.weight),
-            FontVariation.Setting("ROND", DeezerSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Bold,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Bold.weight),
-            FontVariation.Setting("ROND", DeezerSansFlexRond)
-        )
-    ),
-    androidx.compose.ui.text.font.Font(
-        resId = R.font.gflex_variable,
-        weight = FontWeight.Black,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(FontWeight.Black.weight),
-            FontVariation.Setting("ROND", DeezerSansFlexRond)
-        )
-    ),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w300, FontWeight.Light),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w400, FontWeight.Normal),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w500, FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w600, FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w700, FontWeight.Bold),
+    androidx.compose.ui.text.font.Font(R.font.gflex_r0_w900, FontWeight.Black),
 )
 
 // Deezer's UI runs noticeably tighter than Pixer's expressive type scale — measuring the same
