@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -43,7 +43,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease
+        run: ./gradlew :app:assembleRelease -PAPP_VERSION_NAME=1.0.${{ github.run_number }} -PAPP_VERSION_CODE=${{ github.run_number }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v7.0.1
@@ -53,3 +53,16 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
+
+      # Veroeffentlicht die APK als GitHub-Release -> daraus zieht die App ihre Updates
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" \
+            app/build/outputs/apk/release/*.apk \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "Pixeezer 1.0.${{ github.run_number }}" \
+            --notes "Automatischer Build ${{ github.run_number }}" \
+            --latest
