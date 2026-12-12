@@ -1359,8 +1359,8 @@ fun LyricLineRow(
     val lineColor by animateColorAsState(
         targetValue = if (isCurrentLine) accentColor else unhighlightedColor,
         animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
+            stiffness = Spring.StiffnessMediumLow,
+            dampingRatio = Spring.DampingRatioNoBouncy
         ) else tween(durationMillis = 250),
         label = "lineColor"
     )
@@ -1378,16 +1378,16 @@ fun LyricLineRow(
     val scale by animateFloatAsState(
         targetValue = targetScale,
         animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
+            stiffness = Spring.StiffnessMediumLow,
+            dampingRatio = Spring.DampingRatioNoBouncy
         ) else tween(durationMillis = 200),
         label = "lineScale"
     )
     val verticalPadding by animateDpAsState(
         targetValue = targetPadding,
         animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
+            stiffness = Spring.StiffnessMediumLow,
+            dampingRatio = Spring.DampingRatioNoBouncy
         ) else tween(durationMillis = 200),
         label = "linePadding"
     )
@@ -1545,12 +1545,17 @@ fun LyricLineRow(
                 .padding(vertical = verticalPadding, horizontal = 2.dp),
             horizontalAlignment = horizontalAlignment
         ) {
+            val wordGap = if (style.fontSize.isSp) {
+                with(androidx.compose.ui.platform.LocalDensity.current) { (style.fontSize.value * 0.28f).sp.toDp() }
+            } else {
+                8.dp
+            }
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = when (lyricsAlignment) {
-                    "center" -> Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally)
-                    "right" -> Arrangement.spacedBy(3.dp, Alignment.End)
-                    else -> Arrangement.spacedBy(3.dp, Alignment.Start)
+                    "center" -> Arrangement.spacedBy(wordGap, Alignment.CenterHorizontally)
+                    "right" -> Arrangement.spacedBy(wordGap, Alignment.End)
+                    else -> Arrangement.spacedBy(wordGap, Alignment.Start)
                 },
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -1621,30 +1626,13 @@ fun LyricWordSpan(
     modifier: Modifier = Modifier,
     sweepProgress: Float? = null
 ) {
-    val wordAnimSpec = if (useAnimatedLyrics) spring<Float>(
-        stiffness = Spring.StiffnessVeryLow,
-        dampingRatio = Spring.DampingRatioMediumBouncy
-    ) else tween(durationMillis = 200)
-
     val color by animateColorAsState(
         targetValue = if (isHighlighted) highlightedColor else unhighlightedColor,
         animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
+            stiffness = Spring.StiffnessMediumLow,
+            dampingRatio = Spring.DampingRatioNoBouncy
         ) else tween(durationMillis = 200),
         label = "wordColor"
-    )
-
-    val scale by animateFloatAsState(
-        targetValue = if (useAnimatedLyrics && isHighlighted) 1.10f else 1f,
-        animationSpec = wordAnimSpec,
-        label = "wordScale"
-    )
-
-    val alpha by animateFloatAsState(
-        targetValue = if (useAnimatedLyrics && !isHighlighted) 0.55f else 1f,
-        animationSpec = wordAnimSpec,
-        label = "wordAlpha"
     )
 
     Box(
@@ -1677,12 +1665,7 @@ fun LyricWordSpan(
             text = word.word,
             style = if (sweepBrush != null) style.copy(brush = sweepBrush) else style,
             color = if (sweepBrush != null) Color.Unspecified else color,
-            fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Normal,
-            modifier = Modifier.graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                this.alpha = alpha
-            }
+            fontWeight = FontWeight.Bold
         )
     }
 }
@@ -1961,21 +1944,6 @@ private fun LyricsTrackInfo(
 
     
     
-    val currentRotation = remember { Animatable(0f) }
-    
-    LaunchedEffect(isPlaying) {
-        if (isPlaying) {
-            while (true) {
-                currentRotation.animateTo(
-                    targetValue = currentRotation.value + 360f,
-                    animationSpec = tween(8000, easing = LinearEasing)
-                )
-            }
-        } else {
-             currentRotation.stop()
-        }
-    }
-
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -1988,9 +1956,6 @@ private fun LyricsTrackInfo(
             modifier = Modifier
                 .size(66.dp)
                 .padding(6.dp)
-                .graphicsLayer {
-                    rotationZ = currentRotation.value % 360f
-                }
                 .clip(albumShape),
             contentScale = ContentScale.Crop
         )
