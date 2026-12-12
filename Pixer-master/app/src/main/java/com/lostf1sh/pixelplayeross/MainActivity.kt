@@ -308,13 +308,28 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             confirmButton = {
+                                val updState by mainViewModel.appUpdater.state.collectAsStateWithLifecycle()
                                 androidx.compose.material3.TextButton(
+                                    enabled = updState !is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Downloading,
                                     onClick = {
-                                        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(updateAvailable?.htmlUrl))
-                                        this@MainActivity.startActivity(intent)
+                                        val rel = updateAvailable
+                                        if (rel != null) {
+                                            if (updState is com.lostf1sh.pixelplayeross.data.repository.UpdateState.ReadyToInstall) {
+                                                mainViewModel.appUpdater.install()
+                                            } else {
+                                                mainViewModel.appUpdater.downloadAndInstall(rel)
+                                            }
+                                        }
                                     }
                                 ) {
-                                    Text(stringResource(R.string.update_dialog_update_button))
+                                    val st = updState
+                                    Text(
+                                        when (st) {
+                                            is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Downloading ->
+                                                stringResource(R.string.update_downloading_format, (st.progress * 100).toInt())
+                                            else -> stringResource(R.string.update_dialog_update_button)
+                                        }
+                                    )
                                 }
                             },
                             dismissButton = {

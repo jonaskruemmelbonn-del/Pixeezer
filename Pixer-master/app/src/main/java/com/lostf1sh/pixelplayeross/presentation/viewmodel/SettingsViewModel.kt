@@ -154,6 +154,7 @@ class SettingsViewModel @Inject constructor(
     private val colorSchemeProcessor: ColorSchemeProcessor,
     private val lyricsRepository: LyricsRepository,
     private val musicRepository: MusicRepository,
+    val appUpdater: com.lostf1sh.pixelplayeross.data.repository.AppUpdater,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 

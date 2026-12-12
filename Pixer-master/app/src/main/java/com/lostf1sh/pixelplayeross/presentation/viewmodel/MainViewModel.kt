@@ -26,7 +26,8 @@ class MainViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val playlistPreferencesRepository: PlaylistPreferencesRepository,
-    private val updateCheckerRepository: UpdateCheckerRepository
+    private val updateCheckerRepository: UpdateCheckerRepository,
+    val appUpdater: com.lostf1sh.pixelplayeross.data.repository.AppUpdater
 ) : ViewModel() {
 
     private val _updateAvailable = MutableStateFlow<GitHubRelease?>(null)

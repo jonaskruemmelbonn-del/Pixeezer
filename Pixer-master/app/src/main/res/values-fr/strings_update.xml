@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_check_updates_title">Rechercher des mises à jour</string>
+    <string name="setcat_check_updates_subtitle">Version actuelle : %1$s</string>
+    <string name="update_checking">Recherche…</string>
+    <string name="update_up_to_date">Vous êtes à jour</string>
+    <string name="update_available_tap_format">Mise à jour %1$s disponible – appuyez pour installer</string>
+    <string name="update_downloading_format">Téléchargement… %1$d%%</string>
+    <string name="update_ready_tap_install">Téléchargement terminé – appuyez pour installer</string>
+    <string name="update_error_format">Échec de la mise à jour : %1$s</string>
+</resources>

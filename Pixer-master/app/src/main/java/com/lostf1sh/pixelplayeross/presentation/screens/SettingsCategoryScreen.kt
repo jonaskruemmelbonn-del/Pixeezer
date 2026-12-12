@@ -862,6 +862,28 @@ fun SettingsCategoryScreen(
                                     trailingIcon = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                                     onClick = { navController.navigateSafely("about") }
                                 )
+                                val updState by settingsViewModel.appUpdater.state.collectAsStateWithLifecycle()
+                                val updRelease = (updState as? com.lostf1sh.pixelplayeross.data.repository.UpdateState.Available)?.release
+                                SettingsItem(
+                                    title = stringResource(R.string.setcat_check_updates_title),
+                                    subtitle = when (val st = updState) {
+                                        is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Checking -> stringResource(R.string.update_checking)
+                                        is com.lostf1sh.pixelplayeross.data.repository.UpdateState.UpToDate -> stringResource(R.string.update_up_to_date)
+                                        is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Available -> stringResource(R.string.update_available_tap_format, st.release.tagName)
+                                        is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Downloading -> stringResource(R.string.update_downloading_format, (st.progress * 100).toInt())
+                                        is com.lostf1sh.pixelplayeross.data.repository.UpdateState.ReadyToInstall -> stringResource(R.string.update_ready_tap_install)
+                                        is com.lostf1sh.pixelplayeross.data.repository.UpdateState.Error -> stringResource(R.string.update_error_format, st.message)
+                                        else -> stringResource(R.string.setcat_check_updates_subtitle, com.lostf1sh.pixelplayeross.BuildConfig.VERSION_NAME)
+                                    },
+                                    leadingIcon = { Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.secondary) },
+                                    onClick = {
+                                        when {
+                                            updState is com.lostf1sh.pixelplayeross.data.repository.UpdateState.ReadyToInstall -> settingsViewModel.appUpdater.install()
+                                            updRelease != null -> settingsViewModel.appUpdater.downloadAndInstall(updRelease)
+                                            else -> settingsViewModel.appUpdater.check()
+                                        }
+                                    }
+                                )
                             }
                         }
                         SettingsCategory.EQUALIZER -> {

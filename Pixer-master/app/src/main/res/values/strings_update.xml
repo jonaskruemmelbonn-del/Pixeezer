@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_check_updates_title">Check for updates</string>
+    <string name="setcat_check_updates_subtitle">Current version: %1$s</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You are up to date</string>
+    <string name="update_available_tap_format">Update %1$s available – tap to install</string>
+    <string name="update_downloading_format">Downloading… %1$d%%</string>
+    <string name="update_ready_tap_install">Download finished – tap to install</string>
+    <string name="update_error_format">Update failed: %1$s</string>
+</resources>

@@ -8,13 +8,20 @@ data class GitHubRelease(
     @SerializedName("name") val name: String? = null,
     @SerializedName("html_url") val htmlUrl: String,
     @SerializedName("body") val body: String? = null,
-    @SerializedName("published_at") val publishedAt: String? = null
+    @SerializedName("published_at") val publishedAt: String? = null,
+    @SerializedName("assets") val assets: List<GitHubAsset> = emptyList()
+)
+
+data class GitHubAsset(
+    @SerializedName("name") val name: String,
+    @SerializedName("browser_download_url") val downloadUrl: String,
+    @SerializedName("size") val size: Long = 0L
 )
 
 interface GitHubApiService {
-    @GET("repos/Minuga-RC/Pixer/releases/latest")
+    @GET("repos/jonaskruemmelbonn-del/Pixeezer/releases/latest")
     suspend fun getLatestRelease(): GitHubRelease
 
-    @GET("repos/Minuga-RC/Pixer/releases")
+    @GET("repos/jonaskruemmelbonn-del/Pixeezer/releases")
     suspend fun getReleases(): List<GitHubRelease>
 }
