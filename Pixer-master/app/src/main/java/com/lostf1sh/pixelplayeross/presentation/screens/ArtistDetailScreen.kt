@@ -512,7 +512,7 @@ fun ArtistDetailScreen(
                                             onClick = { isTopTracksExpanded = !isTopTracksExpanded },
                                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                                         ) {
-                                            Text(if (isTopTracksExpanded) "Show Less" else "Show More")
+                                            Text(if (isTopTracksExpanded) stringResource(R.string.show_less) else stringResource(R.string.show_more))
                                         }
                                     }
                                 }
@@ -622,7 +622,7 @@ fun ArtistDetailScreen(
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
                                 Text(
-                                    text = "%,d Fans on Deezer".format(uiState.fans),
+                                    text = stringResource(R.string.artist_fans_on_deezer_format, "%,d".format(uiState.fans)),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

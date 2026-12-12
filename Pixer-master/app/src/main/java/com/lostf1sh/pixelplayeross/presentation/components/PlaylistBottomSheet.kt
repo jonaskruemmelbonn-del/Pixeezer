@@ -64,6 +64,11 @@ fun PlaylistBottomSheet(
     currentPlaylistId: String? = null
 ) {
     var showCreatePlaylistDialog by remember { mutableStateOf(false) }
+    val toastCreatedAdded = stringResource(R.string.pl_toast_created_added)
+    val toastAddedMany = stringResource(R.string.pl_toast_added_many)
+    val toastSaved = stringResource(R.string.pl_toast_saved)
+    val labelAdd = stringResource(R.string.pl_add)
+    val labelSave = stringResource(R.string.pl_save)
 
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
@@ -202,7 +207,7 @@ fun PlaylistBottomSheet(
                             playlistViewModel.createPlaylist(name, songIds = songs.map { it.id })
                             showCreatePlaylistDialog = false
                             onDismiss() // Close sheet after creation + add
-                            playerViewModel.sendToast("Playlist created and songs added")
+                            playerViewModel.sendToast(toastCreatedAdded)
                         }
                     )
                 }
@@ -236,11 +241,11 @@ fun PlaylistBottomSheet(
                          }
                     }
                     onDismiss()
-                    playerViewModel.sendToast(if (songs.size > 1) "Songs added to playlists" else "Saved")
+                    playerViewModel.sendToast(if (songs.size > 1) toastAddedMany else toastSaved)
                     playerViewModel.multiSelectionStateHolder.clearSelection()
                 },
-                icon = { Icon(Icons.Rounded.Save, "Save") },
-                text = { Text(if (songs.size > 1) "Add" else "Save") },
+                icon = { Icon(Icons.Rounded.Save, labelSave) },
+                text = { Text(if (songs.size > 1) labelAdd else labelSave) },
             )
         }
     }

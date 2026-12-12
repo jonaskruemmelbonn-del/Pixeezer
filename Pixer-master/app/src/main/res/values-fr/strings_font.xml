@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_font_section">Police</string>
+    <string name="setcat_font_label">Police</string>
+    <string name="setcat_font_desc">Choisissez la police utilisée par l\'application</string>
+    <string name="setcat_font_app">Police de l\'application (par défaut)</string>
+    <string name="setcat_font_system">Police du système</string>
+</resources>

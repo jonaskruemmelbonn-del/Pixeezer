@@ -904,6 +904,7 @@ class PlayerViewModel @Inject constructor(
     lateinit var imageCacheManager: com.lostf1sh.pixelplayeross.data.media.ImageCacheManager
 
     init {
+        com.lostf1sh.pixelplayeross.utils.LyricsDiagnostics.sink = { message -> sendToast(message) }
         // Initialize helper classes with our coroutine scope
         listeningStatsTracker.initialize(viewModelScope)
         dailyMixStateHolder.initialize(viewModelScope)
@@ -3645,7 +3646,7 @@ class PlayerViewModel @Inject constructor(
                 deezerRepository.getTrackInfo(rawId)?.contributors?.firstOrNull()?.id
             }
             if (artistId == null || artistId <= 0L) {
-                sendToast("No mix available for this track.")
+                sendToast(context.getString(R.string.player_no_mix_available))
                 return@launch
             }
 
@@ -3656,7 +3657,7 @@ class PlayerViewModel @Inject constructor(
                 .orEmpty()
 
             if (mixSongs.isEmpty()) {
-                sendToast("No mix available for this track.")
+                sendToast(context.getString(R.string.player_no_mix_available))
                 return@launch
             }
             playSongs(mixSongs, mixSongs.first(), queueName = song.artist)

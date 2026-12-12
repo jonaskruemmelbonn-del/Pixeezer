@@ -356,7 +356,7 @@ fun PlaylistDetailScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = if (currentPlaylist.isPublic == true) Icons.Rounded.Public else Icons.Rounded.Lock,
-                                contentDescription = if (currentPlaylist.isPublic == true) "Public" else "Private",
+                                contentDescription = if (currentPlaylist.isPublic == true) stringResource(R.string.pl_public) else stringResource(R.string.pl_private),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -370,7 +370,7 @@ fun PlaylistDetailScreen(
                             ) {
                                 Icon(
                                     imageVector = if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                    contentDescription = if (isLiked) "Unlike Playlist" else "Like Playlist",
+                                    contentDescription = if (isLiked) stringResource(R.string.pl_unlike) else stringResource(R.string.pl_like),
                                     modifier = Modifier.size(20.dp),
                                     tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )

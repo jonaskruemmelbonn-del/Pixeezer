@@ -178,6 +178,13 @@ class SettingsViewModel @Inject constructor(
     val launcherIcon: StateFlow<String> = themePreferencesRepository.launcherIconFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, LauncherIcon.DEFAULT)
 
+    val useSystemFont: StateFlow<Boolean> = themePreferencesRepository.useSystemFontFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setUseSystemFont(enabled: Boolean) {
+        viewModelScope.launch { themePreferencesRepository.setUseSystemFont(enabled) }
+    }
+
     fun setLauncherIcon(icon: String) {
         viewModelScope.launch {
             themePreferencesRepository.setLauncherIcon(icon)

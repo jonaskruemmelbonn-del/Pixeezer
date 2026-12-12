@@ -840,11 +840,11 @@ fun SearchResultsList(
                 item(key = "header_${filterType.name}") {
                     SearchResultSectionHeader(
                         title = when (filterType) {
-                            SearchFilterType.SONGS -> "Songs"
-                            SearchFilterType.ALBUMS -> "Albums"
-                            SearchFilterType.ARTISTS -> "Artists"
-                            SearchFilterType.PLAYLISTS -> "Playlists"
-                            else -> "Results"
+                            SearchFilterType.SONGS -> stringResource(R.string.search_filter_songs)
+                            SearchFilterType.ALBUMS -> stringResource(R.string.search_filter_albums)
+                            SearchFilterType.ARTISTS -> stringResource(R.string.search_filter_artists)
+                            SearchFilterType.PLAYLISTS -> stringResource(R.string.search_filter_playlists)
+                            else -> stringResource(R.string.search_results)
                         }
                     )
                 }

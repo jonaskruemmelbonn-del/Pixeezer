@@ -687,7 +687,7 @@ private fun DeezerMixCard(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "ÉCOUTER",
+                    text = stringResource(R.string.artist_listen),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White

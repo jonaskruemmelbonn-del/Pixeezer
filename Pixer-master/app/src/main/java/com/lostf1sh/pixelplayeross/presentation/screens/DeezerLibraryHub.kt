@@ -187,7 +187,7 @@ fun DeezerLibraryHub(
 
         item(key = "hub_albums") {
             DeezerLibraryCategoryRow(
-                label = "Albums",
+                label = stringResource(R.string.lib_tab_albums_title),
                 count = albumCount,
                 imageUrl = firstAlbumArtUrl,
                 thumbnailShape = RoundedCornerShape(6.dp),
@@ -197,7 +197,7 @@ fun DeezerLibraryHub(
         }
         item(key = "hub_artists") {
             DeezerLibraryCategoryRow(
-                label = "Artistes",
+                label = stringResource(R.string.lib_tab_artists_title),
                 count = artistCount,
                 imageUrl = firstArtistArtUrl,
                 thumbnailShape = CircleShape,

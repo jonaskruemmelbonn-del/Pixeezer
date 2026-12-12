@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_tab_albums">Albums</string>
+    <string name="lib_tab_artists">Artists</string>
+    <string name="lib_tab_playlists">Playlists</string>
+    <string name="lib_tab_liked">Liked</string>
+    <string name="lib_tab_podcasts">Podcasts</string>
+    <string name="lib_tab_albums_title">Albums</string>
+    <string name="lib_tab_artists_title">Artists</string>
+    <string name="pl_toast_created_added">Playlist created and songs added</string>
+    <string name="pl_toast_added_many">Songs added to playlists</string>
+    <string name="pl_toast_saved">Saved</string>
+    <string name="pl_add">Add</string>
+    <string name="pl_save">Save</string>
+    <string name="player_no_mix_available">No mix available for this track.</string>
+    <string name="fe_excluded">Excluded</string>
+    <string name="fe_included">Included</string>
+    <string name="show_less">Show less</string>
+    <string name="show_more">Show more</string>
+    <string name="artist_fans_on_deezer_format">%1$s fans on Deezer</string>
+    <string name="artist_listen">LISTEN</string>
+    <string name="pl_public">Public</string>
+    <string name="pl_private">Private</string>
+    <string name="pl_unlike">Unlike playlist</string>
+    <string name="pl_like">Like playlist</string>
+    <string name="search_filter_songs">Songs</string>
+    <string name="search_filter_albums">Albums</string>
+    <string name="search_filter_artists">Artists</string>
+    <string name="search_filter_playlists">Playlists</string>
+    <string name="search_results">Results</string>
+</resources>

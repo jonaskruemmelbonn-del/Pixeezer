@@ -205,6 +205,7 @@ class MainActivity : ComponentActivity() {
             val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.FOLLOW_SYSTEM)
             val useDarkTheme = resolveUseDarkTheme(appThemeMode, systemDarkTheme)
             val appSkin = resolveAppSkin(appThemeMode)
+            val useSystemFont by themePreferencesRepository.useSystemFontFlow.collectAsStateWithLifecycle(initialValue = false)
             val isSetupComplete by mainViewModel.isSetupComplete.collectAsStateWithLifecycle()
             
             var showCrashReportDialog by remember { mutableStateOf(false) }
@@ -242,7 +243,8 @@ class MainActivity : ComponentActivity() {
 
             PixelPlayerTheme(
                 darkTheme = useDarkTheme,
-                skin = appSkin
+                skin = appSkin,
+                useSystemFont = useSystemFont
             ) {
                 var contentVisible by remember { mutableStateOf(false) }
                 val contentAlpha by animateFloatAsState(

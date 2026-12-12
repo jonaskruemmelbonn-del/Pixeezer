@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_font_section">Font</string>
+    <string name="setcat_font_label">Font</string>
+    <string name="setcat_font_desc">Choose which font the app uses</string>
+    <string name="setcat_font_app">App font (default)</string>
+    <string name="setcat_font_system">System font</string>
+</resources>

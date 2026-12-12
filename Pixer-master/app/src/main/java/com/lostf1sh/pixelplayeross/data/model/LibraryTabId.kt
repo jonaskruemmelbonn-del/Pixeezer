@@ -20,5 +20,14 @@ enum class LibraryTabId(
     }
 }
 
+@androidx.annotation.StringRes
+fun LibraryTabId.titleRes(): Int = when (this) {
+    LibraryTabId.ALBUMS -> com.lostf1sh.pixelplayeross.R.string.lib_tab_albums
+    LibraryTabId.ARTISTS -> com.lostf1sh.pixelplayeross.R.string.lib_tab_artists
+    LibraryTabId.PLAYLISTS -> com.lostf1sh.pixelplayeross.R.string.lib_tab_playlists
+    LibraryTabId.LIKED -> com.lostf1sh.pixelplayeross.R.string.lib_tab_liked
+    LibraryTabId.PODCASTS -> com.lostf1sh.pixelplayeross.R.string.lib_tab_podcasts
+}
+
 fun String.toLibraryTabIdOrNull(): LibraryTabId? =
     LibraryTabId.entries.firstOrNull { it.storageKey == this }
