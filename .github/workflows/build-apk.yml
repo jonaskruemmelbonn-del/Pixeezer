@@ -59,10 +59,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -f ../RELEASE_NOTES.md ]; then NOTES_FILE=../RELEASE_NOTES.md; else echo "Automatischer Build ${{ github.run_number }}" > /tmp/notes.md; NOTES_FILE=/tmp/notes.md; fi
           gh release create "v1.0.${{ github.run_number }}" \
             app/build/outputs/apk/release/*.apk \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "Pixeezer 1.0.${{ github.run_number }}" \
-            --notes "Automatischer Build ${{ github.run_number }}" \
+            --notes-file "$NOTES_FILE" \
             --latest
