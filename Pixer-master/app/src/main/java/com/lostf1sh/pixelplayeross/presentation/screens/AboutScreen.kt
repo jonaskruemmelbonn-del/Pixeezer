@@ -304,14 +304,32 @@ fun AboutScreen(
                         .padding(top = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    var dialogDismissed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    val dialogRelease = when (val st = updState) {
+                        is US.Available -> st.release
+                        is US.Downloading -> st.release
+                        is US.ReadyToInstall -> st.release
+                        else -> null
+                    }
+                    if (dialogRelease != null && !dialogDismissed) {
+                        com.lostf1sh.pixelplayeross.presentation.components.UpdateDialog(
+                            release = dialogRelease,
+                            state = updState,
+                            onUpdate = { updater.downloadAndInstall(dialogRelease) },
+                            onInstall = { updater.install() },
+                            onDismiss = { dialogDismissed = true }
+                        )
+                    }
                     androidx.compose.material3.Button(
                         enabled = updState !is US.Checking && updState !is US.Downloading,
                         onClick = {
                             val st = updState
                             when (st) {
-                                is US.Available -> updater.downloadAndInstall(st.release)
-                                is US.ReadyToInstall -> updater.install()
-                                else -> updater.check()
+                                is US.Available, is US.ReadyToInstall -> dialogDismissed = false
+                                else -> {
+                                    dialogDismissed = false
+                                    updater.check()
+                                }
                             }
                         }
                     ) {
