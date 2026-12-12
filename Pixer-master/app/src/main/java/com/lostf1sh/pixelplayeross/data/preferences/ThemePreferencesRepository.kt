@@ -17,6 +17,7 @@ import javax.inject.Singleton
 object LauncherIcon {
     const val DEFAULT = "default"
     const val DEEZER = "deezer"
+    const val OUTLINE = "outline"
 }
 
 @Singleton
@@ -40,7 +41,7 @@ class ThemePreferencesRepository @Inject constructor(
         dataStore.edit { preferences ->
             preferences[Keys.LAUNCHER_ICON] = icon
         }
-        applyLauncherIcon(icon == LauncherIcon.DEEZER)
+        applyLauncherIcon(icon)
     }
 
     val appThemeModeFlow: Flow<String> = dataStore.data.map { preferences ->
@@ -78,21 +79,22 @@ class ThemePreferencesRepository @Inject constructor(
         }
     }
 
-    private fun applyLauncherIcon(isDeezer: Boolean) {
+    private fun applyLauncherIcon(icon: String) {
         val packageManager = context.packageManager
-        val deezerAlias = ComponentName(context.packageName, "com.lostf1sh.pixelplayeross.LauncherDeezer")
-        val defaultAlias = ComponentName(context.packageName, "com.lostf1sh.pixelplayeross.LauncherDefault")
-        val (toEnable, toDisable) = if (isDeezer) deezerAlias to defaultAlias else defaultAlias to deezerAlias
-        packageManager.setComponentEnabledSetting(
-            toEnable,
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP
+        val aliases = mapOf(
+            LauncherIcon.DEFAULT to "com.lostf1sh.pixelplayeross.LauncherDefault",
+            LauncherIcon.DEEZER to "com.lostf1sh.pixelplayeross.LauncherDeezer",
+            LauncherIcon.OUTLINE to "com.lostf1sh.pixelplayeross.LauncherOutline"
         )
-        packageManager.setComponentEnabledSetting(
-            toDisable,
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            PackageManager.DONT_KILL_APP
-        )
+        val selected = if (icon in aliases) icon else LauncherIcon.DEFAULT
+        // Zuerst das neue Symbol aktivieren, dann die anderen deaktivieren.
+        aliases.entries.sortedByDescending { it.key == selected }.forEach { (key, name) ->
+            packageManager.setComponentEnabledSetting(
+                ComponentName(context.packageName, name),
+                if (key == selected) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        }
     }
 
     suspend fun setAlbumArtPaletteStyle(style: AlbumArtPaletteStyle) =

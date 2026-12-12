@@ -507,7 +507,8 @@ fun SettingsCategoryScreen(
                                     description = stringResource(R.string.setcat_launcher_icon_desc),
                                     options = mapOf(
                                         LauncherIcon.DEFAULT to stringResource(R.string.setcat_launcher_icon_default),
-                                        LauncherIcon.DEEZER to stringResource(R.string.setcat_launcher_icon_deezer)
+                                        LauncherIcon.DEEZER to stringResource(R.string.setcat_launcher_icon_deezer),
+                                        LauncherIcon.OUTLINE to stringResource(R.string.setcat_launcher_icon_outline)
                                     ),
                                     selectedKey = launcherIcon,
                                     onSelectionChanged = { settingsViewModel.setLauncherIcon(it) },
