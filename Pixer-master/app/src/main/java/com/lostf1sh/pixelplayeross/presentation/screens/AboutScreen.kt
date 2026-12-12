@@ -54,6 +54,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lostf1sh.pixelplayeross.data.repository.UpdateState as US
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -279,6 +281,53 @@ fun AboutScreen(
                         .padding(horizontal = 16.dp)
                         .padding(top = 8.dp),
                 )
+            }
+
+            item(key = "update_check") {
+                val settingsVm: com.lostf1sh.pixelplayeross.presentation.viewmodel.SettingsViewModel =
+                    androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+                val updater = settingsVm.appUpdater
+                val updState by updater.state.collectAsStateWithLifecycle()
+                val statusText = when (val st = updState) {
+                    is US.Checking -> stringResource(R.string.update_checking)
+                    is US.UpToDate -> stringResource(R.string.update_up_to_date)
+                    is US.Available -> stringResource(R.string.update_available_tap_format, st.release.tagName)
+                    is US.Downloading -> stringResource(R.string.update_downloading_format, (st.progress * 100).toInt())
+                    is US.ReadyToInstall -> stringResource(R.string.update_ready_tap_install)
+                    is US.Error -> stringResource(R.string.update_error_format, st.message)
+                    else -> stringResource(R.string.setcat_check_updates_subtitle, versionName)
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.material3.Button(
+                        enabled = updState !is US.Checking && updState !is US.Downloading,
+                        onClick = {
+                            val st = updState
+                            when (st) {
+                                is US.Available -> updater.downloadAndInstall(st.release)
+                                is US.ReadyToInstall -> updater.install()
+                                else -> updater.check()
+                            }
+                        }
+                    ) {
+                        Text(
+                            if (updState is US.Available || updState is US.ReadyToInstall)
+                                stringResource(R.string.update_dialog_update_button)
+                            else stringResource(R.string.setcat_check_updates_title)
+                        )
+                    }
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
             }
 
             item(key = "maintainer_title") {
