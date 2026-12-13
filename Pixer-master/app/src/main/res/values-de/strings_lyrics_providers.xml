@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_lyrics_providers_section">Songtext-Anbieter</string>
+    <string name="setcat_lyrics_providers_desc">Reihenfolge = Priorität. Der erste Anbieter mit zeitsynchronem Text gewinnt, die weiteren sind Reserve.</string>
+    <string name="lyrics_provider_desc_betterlyrics">Wortgenaue Songtexte (nur für manche Songs)</string>
+    <string name="lyrics_provider_desc_deezer">Zeilengenaue Songtexte von Deezer</string>
+    <string name="lyrics_provider_desc_lrclib">Offene Songtext-Datenbank, zeilengenau</string>
+    <string name="lyrics_provider_desc_netease">Zusätzlicher Anbieter für zeilengenaue Texte (inoffiziell)</string>
+    <string name="lyrics_provider_move_up">Nach oben</string>
+    <string name="lyrics_provider_move_down">Nach unten</string>
+</resources>

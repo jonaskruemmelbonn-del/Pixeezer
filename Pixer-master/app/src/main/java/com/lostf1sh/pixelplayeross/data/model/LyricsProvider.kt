@@ -1,0 +1,45 @@
+package com.lostf1sh.pixelplayeross.data.model
+
+object LyricsProviderId {
+    const val BETTERLYRICS = "BETTERLYRICS"
+    const val DEEZER = "DEEZER"
+    const val LRCLIB = "LRCLIB"
+    const val NETEASE = "NETEASE"
+    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE)
+}
+
+data class LyricsProviderSetting(val id: String, val enabled: Boolean)
+
+object LyricsProviders {
+    fun default(): List<LyricsProviderSetting> = LyricsProviderId.ALL.map { LyricsProviderSetting(it, true) }
+
+    /** Format: "ID:1,ID:0,..." (Reihenfolge = Prioritaet). Unbekannte Ids werden ignoriert, fehlende angehaengt. */
+    fun parse(raw: String?): List<LyricsProviderSetting> {
+        val parsed = raw.orEmpty().split(",").mapNotNull { part ->
+            val bits = part.split(":")
+            val id = bits.getOrNull(0)?.trim().orEmpty()
+            if (id !in LyricsProviderId.ALL) null
+            else LyricsProviderSetting(id, bits.getOrNull(1)?.trim() != "0")
+        }.distinctBy { it.id }
+        val missing = LyricsProviderId.ALL.filter { id -> parsed.none { it.id == id } }
+            .map { LyricsProviderSetting(it, true) }
+        return parsed + missing
+    }
+
+    fun serialize(list: List<LyricsProviderSetting>): String =
+        list.joinToString(",") { "${it.id}:${if (it.enabled) 1 else 0}" }
+
+    fun displayName(id: String?): String = when (id) {
+        LyricsProviderId.BETTERLYRICS -> "BetterLyrics"
+        LyricsProviderId.LRCLIB -> "LRCLIB"
+        LyricsProviderId.NETEASE -> "NetEase Cloud Music"
+        else -> "Deezer"
+    }
+
+    fun url(id: String?): String = when (id) {
+        LyricsProviderId.BETTERLYRICS -> "https://docs.betterlyrics.org"
+        LyricsProviderId.LRCLIB -> "https://lrclib.net"
+        LyricsProviderId.NETEASE -> "https://music.163.com"
+        else -> "https://deezer.com"
+    }
+}

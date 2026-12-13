@@ -206,6 +206,7 @@ constructor(
         val AUTO_SCAN_LRC_FILES = booleanPreferencesKey("auto_scan_lrc_files")
         val EXTERNAL_LYRICS_ENABLED = booleanPreferencesKey("external_lyrics_enabled")
         val WORD_SYNC_LYRICS_ENABLED = booleanPreferencesKey("word_sync_lyrics_enabled")
+        val LYRICS_PROVIDERS = stringPreferencesKey("lyrics_providers_v1")
         val EXTERNAL_ARTIST_IMAGES_ENABLED = booleanPreferencesKey("external_artist_images_enabled")
 
         val ALBUM_ART_QUALITY = stringPreferencesKey("album_art_quality")
@@ -575,6 +576,17 @@ constructor(
     suspend fun setLyricsSourcePreference(preference: LyricsSourcePreference) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.LYRICS_SOURCE_PREFERENCE] = preference.name
+        }
+    }
+
+    val lyricsProvidersFlow: Flow<List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>> =
+            dataStore.data.map { preferences ->
+                com.lostf1sh.pixelplayeross.data.model.LyricsProviders.parse(preferences[PreferencesKeys.LYRICS_PROVIDERS])
+            }.distinctUntilChanged()
+
+    suspend fun setLyricsProviders(list: List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LYRICS_PROVIDERS] = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.serialize(list)
         }
     }
 

@@ -1,11 +1,14 @@
 package com.lostf1sh.pixelplayeross.data.repository
 
 import com.lostf1sh.pixelplayeross.data.model.Lyrics
+import com.lostf1sh.pixelplayeross.data.model.LyricsProviderId
+import com.lostf1sh.pixelplayeross.data.model.LyricsProviders
 import com.lostf1sh.pixelplayeross.data.model.LyricsSourcePreference
 import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.data.model.SyncedLine
 import com.lostf1sh.pixelplayeross.data.network.lyrics.BetterLyricsClient
 import com.lostf1sh.pixelplayeross.data.network.lyrics.LrcLibApiService
+import com.lostf1sh.pixelplayeross.data.network.lyrics.NetEaseLyricsClient
 import com.lostf1sh.pixelplayeross.data.preferences.UserPreferencesRepository
 import com.lostf1sh.pixelplayeross.utils.LyricsUtils
 import com.lostf1sh.pixelplayeross.utils.TtmlLyricsParser
@@ -17,16 +20,15 @@ import javax.inject.Singleton
 import kotlin.math.abs
 
 /**
- * Resolves lyrics in this order (first hit wins):
- *  1. Word-synced lyrics from Better Lyrics (only if the user enabled it)
- *  2. Line-synced lyrics from Deezer (for Deezer tracks)
- *  3. LRCLIB (only if the user enabled online lyrics); a synced LRCLIB result beats unsynced Deezer text
+ * Fragt die Songtext-Anbieter in der vom Nutzer eingestellten Reihenfolge ab (Einstellungen -> Songtext-Anbieter).
+ * Der erste Anbieter mit zeitsynchronem Text gewinnt; liefern alle nur Text ohne Zeiten, gilt der erste davon.
  */
 @Singleton
 class LyricsRepositoryImpl @Inject constructor(
     private val deezerRepository: DeezerRepository,
     private val betterLyricsClient: BetterLyricsClient,
     private val lrcLibApiService: LrcLibApiService,
+    private val netEaseClient: NetEaseLyricsClient,
     private val userPreferencesRepository: UserPreferencesRepository
 ) : LyricsRepository {
 
@@ -42,9 +44,8 @@ class LyricsRepositoryImpl @Inject constructor(
         sourcePreference: LyricsSourcePreference,
         forceRefresh: Boolean
     ): Lyrics? {
-        val wordSyncEnabled = userPreferencesRepository.wordSyncLyricsEnabledFlow.first()
-        val externalEnabled = userPreferencesRepository.externalLyricsEnabledFlow.first()
-        val key = "${song.id}|w=$wordSyncEnabled|e=$externalEnabled"
+        val providers = userPreferencesRepository.lyricsProvidersFlow.first()
+        val key = "${song.id}|p=${LyricsProviders.serialize(providers)}"
 
         if (!forceRefresh) {
             cache[key]?.let { entry ->
@@ -54,7 +55,7 @@ class LyricsRepositoryImpl @Inject constructor(
             }
         }
 
-        val lyrics = resolveLyrics(song, wordSyncEnabled, externalEnabled)
+        val lyrics = resolveLyrics(song, providers)
         if (cache.size >= MAX_CACHE_ENTRIES) cache.clear()
         cache[key] = CacheEntry(lyrics, System.currentTimeMillis())
         return lyrics
@@ -62,25 +63,23 @@ class LyricsRepositoryImpl @Inject constructor(
 
     private suspend fun resolveLyrics(
         song: Song,
-        wordSyncEnabled: Boolean,
-        externalEnabled: Boolean
+        providers: List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>
     ): Lyrics? {
-        // 1. Word-by-word timing wins whenever it is available.
-        if (wordSyncEnabled) {
-            fetchWordSynced(song)?.let { return it }
+        var plainFallback: Lyrics? = null
+        for (provider in providers) {
+            if (!provider.enabled) continue
+            val result = when (provider.id) {
+                LyricsProviderId.BETTERLYRICS -> fetchWordSynced(song)
+                LyricsProviderId.DEEZER ->
+                    if (song.contentUriString.startsWith("deezer://")) fetchDeezerLyrics(song) else null
+                LyricsProviderId.LRCLIB -> fetchLrcLib(song)
+                LyricsProviderId.NETEASE -> fetchNetEase(song)
+                else -> null
+            } ?: continue
+            if (result.hasSynced()) return result
+            if (plainFallback == null) plainFallback = result
         }
-
-        // 2. Deezer's own line-synced lyrics.
-        val deezer = if (song.contentUriString.startsWith("deezer://")) fetchDeezerLyrics(song) else null
-        if (deezer != null && deezer.hasSynced()) return deezer
-
-        // 3. LRCLIB as the last line-synced source.
-        val lrcLib = if (externalEnabled) fetchLrcLib(song) else null
-        return when {
-            lrcLib != null && lrcLib.hasSynced() -> lrcLib
-            deezer != null -> deezer
-            else -> lrcLib
-        }
+        return plainFallback
     }
 
     // ---- Better Lyrics (word-synced) ----------------------------------------------------------
@@ -92,10 +91,14 @@ class LyricsRepositoryImpl @Inject constructor(
 
         val titles = linkedSetOf(song.title.trim(), cleanTitle(song.title)).filter { it.isNotBlank() }
         for (title in titles) {
-            val ttml = attempt { betterLyricsClient.fetchTtml(title, artist, album, durationSeconds) } ?: continue
-            val lyrics = TtmlLyricsParser.parse(ttml) ?: continue
+            val ttml = attempt { betterLyricsClient.fetchTtml(title, artist, album, durationSeconds) }
+            if (ttml == null) continue
+            val lyrics = TtmlLyricsParser.parse(ttml)
+            if (lyrics == null) continue
             // A timeline that runs far past the song means a different version; don't use it.
-            if (lyrics.fitsDuration(song.duration)) return lyrics
+            if (lyrics.fitsDuration(song.duration)) {
+                return lyrics.copy(provider = LyricsProviderId.BETTERLYRICS)
+            }
         }
         return null
     }
@@ -124,7 +127,8 @@ class LyricsRepositoryImpl @Inject constructor(
         return Lyrics(
             plain = plainLyricsList.ifEmpty { null },
             synced = syncedLyricsList.ifEmpty { null },
-            areFromRemote = true
+            areFromRemote = true,
+            provider = LyricsProviderId.DEEZER
         )
     }
 
@@ -148,7 +152,19 @@ class LyricsRepositoryImpl @Inject constructor(
 
         val parsed = LyricsUtils.parseLyrics(raw)
         if (parsed.synced.isNullOrEmpty() && parsed.plain.isNullOrEmpty()) return null
-        return parsed.copy(areFromRemote = true)
+        return parsed.copy(areFromRemote = true, provider = LyricsProviderId.LRCLIB)
+    }
+
+    // ---- NetEase (line-synced, zusaetzlicher Anbieter) -------------------------------------------
+
+    private suspend fun fetchNetEase(song: Song): Lyrics? {
+        val title = cleanTitle(song.title).ifBlank { song.title.trim() }
+        val artist = primaryArtist(song)
+        if (title.isBlank()) return null
+        val raw = attempt { netEaseClient.fetchLrc(title, artist, song.duration) } ?: return null
+        val parsed = LyricsUtils.parseLyrics(raw)
+        if (parsed.synced.isNullOrEmpty()) return null
+        return parsed.copy(areFromRemote = true, provider = LyricsProviderId.NETEASE)
     }
 
     // ---- helpers ------------------------------------------------------------------------------

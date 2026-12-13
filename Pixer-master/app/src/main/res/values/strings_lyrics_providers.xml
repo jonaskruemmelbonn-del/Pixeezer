@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_lyrics_providers_section">Lyrics providers</string>
+    <string name="setcat_lyrics_providers_desc">Order = priority. The first provider with synced lyrics wins, the others are fallbacks.</string>
+    <string name="lyrics_provider_desc_betterlyrics">Word-by-word synced lyrics (only some songs)</string>
+    <string name="lyrics_provider_desc_deezer">Line-synced lyrics from Deezer</string>
+    <string name="lyrics_provider_desc_lrclib">Open lyrics database, line-synced</string>
+    <string name="lyrics_provider_desc_netease">Extra provider for line-synced lyrics (unofficial)</string>
+    <string name="lyrics_provider_move_up">Move up</string>
+    <string name="lyrics_provider_move_down">Move down</string>
+</resources>

@@ -63,6 +63,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ClearAll
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Person
@@ -612,21 +614,70 @@ fun SettingsCategoryScreen(
                                 )
                             }
 
+                            val lyricsProviders by settingsViewModel.lyricsProviders.collectAsStateWithLifecycle()
+                            SettingsSubsection(title = stringResource(R.string.setcat_lyrics_providers_section)) {
+                                Text(
+                                    text = stringResource(R.string.setcat_lyrics_providers_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                                )
+                                lyricsProviders.forEachIndexed { index, provider ->
+                                    androidx.compose.material3.Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainer,
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                                        ) {
+                                            Text(
+                                                text = "${index + 1}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.width(24.dp)
+                                            )
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(provider.id),
+                                                    style = MaterialTheme.typography.titleMedium
+                                                )
+                                                Text(
+                                                    text = stringResource(
+                                                        when (provider.id) {
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.BETTERLYRICS -> R.string.lyrics_provider_desc_betterlyrics
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.LRCLIB -> R.string.lyrics_provider_desc_lrclib
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.NETEASE -> R.string.lyrics_provider_desc_netease
+                                                            else -> R.string.lyrics_provider_desc_deezer
+                                                        }
+                                                    ),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            androidx.compose.material3.IconButton(
+                                                enabled = index > 0,
+                                                onClick = { settingsViewModel.moveLyricsProvider(index, -1) }
+                                            ) {
+                                                Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.lyrics_provider_move_up))
+                                            }
+                                            androidx.compose.material3.IconButton(
+                                                enabled = index < lyricsProviders.lastIndex,
+                                                onClick = { settingsViewModel.moveLyricsProvider(index, 1) }
+                                            ) {
+                                                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.lyrics_provider_move_down))
+                                            }
+                                            androidx.compose.material3.Switch(
+                                                checked = provider.enabled,
+                                                onCheckedChange = { settingsViewModel.setLyricsProviderEnabled(provider.id, it) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
                             SettingsSubsection(title = stringResource(R.string.setcat_lyrics_screen)) {
-                                SwitchSettingItem(
-                                    title = stringResource(R.string.setcat_word_sync_lyrics_title),
-                                    subtitle = stringResource(R.string.setcat_word_sync_lyrics_subtitle),
-                                    checked = uiState.wordSyncLyricsEnabled,
-                                    onCheckedChange = { settingsViewModel.setWordSyncLyricsEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(R.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) }
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(R.string.setcat_external_lyrics_title),
-                                    subtitle = stringResource(R.string.setcat_external_lyrics_subtitle),
-                                    checked = uiState.externalLyricsEnabled,
-                                    onCheckedChange = { settingsViewModel.setExternalLyricsEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(R.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) }
-                                )
                                 SwitchSettingItem(
                                     title = stringResource(R.string.setcat_immersive_lyrics_title),
                                     subtitle = stringResource(R.string.setcat_immersive_lyrics_subtitle),

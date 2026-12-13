@@ -654,6 +654,29 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val lyricsProviders: StateFlow<List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>> =
+        userPreferencesRepository.lyricsProvidersFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, com.lostf1sh.pixelplayeross.data.model.LyricsProviders.default())
+
+    fun moveLyricsProvider(index: Int, delta: Int) {
+        viewModelScope.launch {
+            val list = lyricsProviders.value.toMutableList()
+            val target = index + delta
+            if (index in list.indices && target in list.indices) {
+                java.util.Collections.swap(list, index, target)
+                userPreferencesRepository.setLyricsProviders(list)
+            }
+        }
+    }
+
+    fun setLyricsProviderEnabled(id: String, enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setLyricsProviders(
+                lyricsProviders.value.map { if (it.id == id) it.copy(enabled = enabled) else it }
+            )
+        }
+    }
+
     fun setExternalLyricsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setExternalLyricsEnabled(enabled)

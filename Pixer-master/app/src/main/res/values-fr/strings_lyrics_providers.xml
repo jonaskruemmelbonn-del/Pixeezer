@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_lyrics_providers_section">Fournisseurs de paroles</string>
+    <string name="setcat_lyrics_providers_desc">Ordre = priorité. Le premier fournisseur avec des paroles synchronisées gagne, les autres sont des solutions de secours.</string>
+    <string name="lyrics_provider_desc_betterlyrics">Paroles synchronisées mot par mot (certains titres)</string>
+    <string name="lyrics_provider_desc_deezer">Paroles synchronisées par ligne de Deezer</string>
+    <string name="lyrics_provider_desc_lrclib">Base de paroles ouverte, synchronisée par ligne</string>
+    <string name="lyrics_provider_desc_netease">Fournisseur supplémentaire de paroles par ligne (non officiel)</string>
+    <string name="lyrics_provider_move_up">Monter</string>
+    <string name="lyrics_provider_move_down">Descendre</string>
+</resources>
