@@ -47,6 +47,13 @@ class LyricsRepositoryImpl @Inject constructor(
     // Remembers results per song and per settings combination, so replaying a song never asks the servers again.
     private val cache = ConcurrentHashMap<String, CacheEntry>()
 
+    override suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics? =
+        attempt { fetchFromProvider(song, providerId) }
+
+    override suspend fun setPreferredProvider(song: Song, providerId: String?) {
+        userPreferencesRepository.setLyricsProviderOverride(song.id, providerId)
+    }
+
     override suspend fun getStoredLyrics(song: Song): Pair<Lyrics, String>? = null
 
     override suspend fun getLyrics(
@@ -54,7 +61,12 @@ class LyricsRepositoryImpl @Inject constructor(
         sourcePreference: LyricsSourcePreference,
         forceRefresh: Boolean
     ): Lyrics? {
-        val providers = userPreferencesRepository.lyricsProvidersFlow.first()
+        val configured = userPreferencesRepository.lyricsProvidersFlow.first()
+        val override = userPreferencesRepository.lyricsProviderOverridesFlow.first()[song.id]
+        val providers = if (override != null) {
+            listOf(com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting(override, true)) +
+                configured.filter { it.id != override }
+        } else configured
         val key = "${song.id}|p=${LyricsProviders.serialize(providers)}"
 
         if (!forceRefresh) {

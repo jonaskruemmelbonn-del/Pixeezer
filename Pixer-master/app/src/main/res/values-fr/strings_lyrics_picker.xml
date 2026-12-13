@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lyrics_provider_change">Changer de fournisseur</string>
+    <string name="lyrics_provider_pick_title">Choisir le fournisseur de paroles</string>
+    <string name="lyrics_provider_pick_subtitle">Choisissez le fournisseur des paroles pour ce titre.</string>
+    <string name="lyrics_status_word">Synchro mot par mot</string>
+    <string name="lyrics_status_line">Synchro ligne par ligne</string>
+    <string name="lyrics_status_plain">Texte seul</string>
+    <string name="lyrics_status_none">Introuvable</string>
+    <string name="lyrics_resync">Ligne actuelle</string>
+</resources>

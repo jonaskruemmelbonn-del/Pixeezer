@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lyrics_provider_change">Anbieter wechseln</string>
+    <string name="lyrics_provider_pick_title">Songtext-Anbieter wählen</string>
+    <string name="lyrics_provider_pick_subtitle">Wähle, von welchem Anbieter der Text für diesen Song kommen soll.</string>
+    <string name="lyrics_status_word">Wortgenau</string>
+    <string name="lyrics_status_line">Zeilengenau</string>
+    <string name="lyrics_status_plain">Nur Text</string>
+    <string name="lyrics_status_none">Nicht gefunden</string>
+    <string name="lyrics_resync">Aktuelle Zeile</string>
+</resources>

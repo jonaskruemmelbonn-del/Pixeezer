@@ -52,3 +52,17 @@ object LyricsProviders {
         else -> "https://deezer.com"
     }
 }
+
+/** Ergebnis-Status eines Anbieters in der Anbieter-Auswahl eines Songs. */
+enum class ProviderResultStatus { LOADING, SYNCED, PLAIN, NONE }
+
+data class ProviderPickerEntry(
+    val id: String,
+    val status: ProviderResultStatus = ProviderResultStatus.LOADING,
+    val lyrics: Lyrics? = null
+)
+
+data class ProviderPickerState(
+    val visible: Boolean = false,
+    val entries: List<ProviderPickerEntry> = emptyList()
+)

@@ -43,6 +43,12 @@ interface LyricsRepository {
         forceRefresh: Boolean = false
     ): Lyrics?
     
+    /** Fragt genau einen Anbieter ab (fuer die Anbieter-Auswahl). */
+    suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics?
+
+    /** Merkt sich den gewaehlten Anbieter fuer diesen Song (null = zurueck zur Standard-Reihenfolge). */
+    suspend fun setPreferredProvider(song: Song, providerId: String?)
+
     /**
      * Fetch lyrics from remote API and save to database.
      */

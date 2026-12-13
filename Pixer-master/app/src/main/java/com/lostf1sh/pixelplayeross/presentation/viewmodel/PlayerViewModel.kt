@@ -5154,6 +5154,21 @@ class PlayerViewModel @Inject constructor(
         lyricsStateHolder.acceptLyricsSearchResult(result, currentSong)
     }
 
+    val lyricsProviderPicker: StateFlow<com.lostf1sh.pixelplayeross.data.model.ProviderPickerState> =
+        lyricsStateHolder.providerPicker
+
+    fun openLyricsProviderPicker() {
+        val song = stablePlayerState.value.currentSong ?: return
+        lyricsStateHolder.openProviderPicker(song)
+    }
+
+    fun closeLyricsProviderPicker() = lyricsStateHolder.closeProviderPicker()
+
+    fun selectLyricsProvider(providerId: String) {
+        val song = stablePlayerState.value.currentSong ?: return
+        lyricsStateHolder.selectProvider(song, providerId)
+    }
+
     fun resetLyricsForCurrentSong() {
         val songId = stablePlayerState.value.currentSong?.id?.toLongOrNull() ?: return
         lyricsStateHolder.resetLyrics(songId)

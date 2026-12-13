@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.viewmodel
 
+import kotlinx.coroutines.flow.update
 import com.lostf1sh.pixelplayeross.R
 import com.lostf1sh.pixelplayeross.data.media.AudioMetadataReader
 import com.lostf1sh.pixelplayeross.data.media.CoverArtUpdate
@@ -73,6 +74,69 @@ class LyricsStateHolder @Inject constructor(
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
     )
     val messageEvents = _messageEvents.asSharedFlow()
+
+    // Anbieter-Auswahl fuer den aktuellen Song
+    private val _providerPicker = MutableStateFlow(com.lostf1sh.pixelplayeross.data.model.ProviderPickerState())
+    val providerPicker: StateFlow<com.lostf1sh.pixelplayeross.data.model.ProviderPickerState> = _providerPicker.asStateFlow()
+    private var pickerJob: Job? = null
+
+    fun openProviderPicker(song: Song) {
+        pickerJob?.cancel()
+        val ids = com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.ALL
+        _providerPicker.value = com.lostf1sh.pixelplayeross.data.model.ProviderPickerState(
+            visible = true,
+            entries = ids.map { com.lostf1sh.pixelplayeross.data.model.ProviderPickerEntry(it) }
+        )
+        pickerJob = scope?.launch {
+            kotlinx.coroutines.coroutineScope {
+                ids.forEach { id ->
+                    launch {
+                        val lyrics = try {
+                            withContext(Dispatchers.IO) { musicRepository.getLyricsFromProvider(song, id) }
+                        } catch (cancellation: CancellationException) {
+                            throw cancellation
+                        } catch (_: Exception) {
+                            null
+                        }
+                        val status = when {
+                            lyrics == null -> com.lostf1sh.pixelplayeross.data.model.ProviderResultStatus.NONE
+                            !lyrics.synced.isNullOrEmpty() -> com.lostf1sh.pixelplayeross.data.model.ProviderResultStatus.SYNCED
+                            !lyrics.plain.isNullOrEmpty() -> com.lostf1sh.pixelplayeross.data.model.ProviderResultStatus.PLAIN
+                            else -> com.lostf1sh.pixelplayeross.data.model.ProviderResultStatus.NONE
+                        }
+                        _providerPicker.update { state ->
+                            state.copy(entries = state.entries.map {
+                                if (it.id == id) it.copy(
+                                    status = status,
+                                    lyrics = if (status == com.lostf1sh.pixelplayeross.data.model.ProviderResultStatus.NONE) null else lyrics
+                                ) else it
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun closeProviderPicker() {
+        pickerJob?.cancel()
+        _providerPicker.value = com.lostf1sh.pixelplayeross.data.model.ProviderPickerState()
+    }
+
+    fun selectProvider(song: Song, providerId: String) {
+        val lyrics = _providerPicker.value.entries.firstOrNull { it.id == providerId }?.lyrics ?: return
+        closeProviderPicker()
+        scope?.launch {
+            try {
+                musicRepository.setPreferredLyricsProvider(song, providerId)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                // Auswahl gilt trotzdem fuer die aktuelle Wiedergabe.
+            }
+            loadCallback?.onLyricsLoaded(song.id, lyrics)
+        }
+    }
 
     /**
      * Initialize with coroutine scope and callback from ViewModel.

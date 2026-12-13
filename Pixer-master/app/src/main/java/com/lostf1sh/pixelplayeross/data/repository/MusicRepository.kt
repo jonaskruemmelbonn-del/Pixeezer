@@ -342,6 +342,10 @@ interface MusicRepository {
      */
     suspend fun searchRemoteLyricsByQuery(title: String, artist: String? = null): Result<Pair<String, List<LyricsSearchResult>>>
 
+    suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics?
+
+    suspend fun setPreferredLyricsProvider(song: Song, providerId: String?)
+
     suspend fun updateLyrics(songId: Long, lyrics: String)
 
     suspend fun resetLyrics(songId: Long)

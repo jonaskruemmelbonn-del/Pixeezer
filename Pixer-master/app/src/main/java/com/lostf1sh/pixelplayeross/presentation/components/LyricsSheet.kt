@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.components
 
+import androidx.compose.runtime.getValue
 import android.widget.Toast
 import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.data.model.Lyrics
@@ -251,6 +252,11 @@ fun LyricsSheet(
     onShuffleToggle: () -> Unit,
     onRepeatToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
+    providerPickerState: com.lostf1sh.pixelplayeross.data.model.ProviderPickerState =
+        com.lostf1sh.pixelplayeross.data.model.ProviderPickerState(),
+    onOpenProviderPicker: () -> Unit = {},
+    onSelectProvider: (String) -> Unit = {},
+    onDismissProviderPicker: () -> Unit = {},
     modifier: Modifier = Modifier,
     swipeThreshold: Dp = 100.dp,
     highlightZoneFraction: Float = 0.08f,
@@ -714,6 +720,18 @@ fun LyricsSheet(
                     )
                 }
 
+                if (providerPickerState.visible) {
+                    LyricsProviderPickerSheet(
+                        state = providerPickerState,
+                        currentProviderId = lyrics?.provider,
+                        containerColor = backgroundColor,
+                        contentColor = onBackgroundColor,
+                        accentColor = lyricHighlightColor,
+                        onSelect = onSelectProvider,
+                        onDismiss = onDismissProviderPicker
+                    )
+                }
+
                 when (showSyncedLyrics) {
                     null -> {
                         LazyColumn(
@@ -778,18 +796,32 @@ fun LyricsSheet(
                                 lyricsAlignment = lyricsAlignment,
                                 showTranslation = showLyricsTranslation,
                                 showRomanization = showLyricsRomanization,
+                                resyncContainerColor = backgroundColor,
+                                resyncContentColor = onBackgroundColor,
                                 footer = {
-                                    if (lyrics?.areFromRemote == true) {
-                                        item(key = "provider_text") {
-                                            ProviderText(
-                                                providerText = context.resources.getString(R.string.lyrics_provided_by),
-                                                providerName = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(lyrics?.provider),
-                                                uri = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.url(lyrics?.provider),
-                                                textAlign = TextAlign.Center,
-                                                accentColor = lyricHighlightColor,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(vertical = 16.dp)
+                                    item(key = "provider_text") {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(top = 16.dp, bottom = 8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            if (lyrics?.areFromRemote == true) {
+                                                ProviderText(
+                                                    providerText = context.resources.getString(R.string.lyrics_provided_by),
+                                                    providerName = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(lyrics?.provider),
+                                                    uri = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.url(lyrics?.provider),
+                                                    textAlign = TextAlign.Center,
+                                                    accentColor = lyricHighlightColor,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(bottom = 12.dp)
+                                                )
+                                            }
+                                            LyricsProviderChip(
+                                                onClick = onOpenProviderPicker,
+                                                containerColor = backgroundColor,
+                                                contentColor = onBackgroundColor
                                             )
                                         }
                                     }
@@ -1176,6 +1208,8 @@ fun SyncedLyricsList(
     showRomanization: Boolean = true,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    resyncContainerColor: Color = Color.Unspecified,
+    resyncContentColor: Color = Color.Unspecified,
     footer: LazyListScope.() -> Unit = {}
 ) {
     val density = LocalDensity.current
@@ -1191,6 +1225,14 @@ fun SyncedLyricsList(
     }
     var hasAlignedInitialLine by remember(lines) { mutableStateOf(false) }
     var lastAutoScrolledLineIndex by remember(lines) { mutableIntStateOf(-1) }
+    // Wird true, sobald der Nutzer selbst in den Lyrics gescrollt hat; dann zeigen wir den Sync-Button.
+    var userDetached by remember(lines) { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { interaction ->
+            if (interaction is androidx.compose.foundation.interaction.DragInteraction.Start) userDetached = true
+        }
+    }
+    val resyncScope = androidx.compose.runtime.rememberCoroutineScope()
 
     BoxWithConstraints(modifier = modifier) {
         val metrics = remember(maxHeight, highlightZoneFraction, highlightOffsetDp) {
@@ -1221,6 +1263,7 @@ fun SyncedLyricsList(
                 )
                 hasAlignedInitialLine = true
                 lastAutoScrolledLineIndex = currentLineIndex
+                userDetached = false
                 return@LaunchedEffect
             }
 
@@ -1249,6 +1292,7 @@ fun SyncedLyricsList(
                     )
                 }
                 lastAutoScrolledLineIndex = currentLineIndex
+                userDetached = false
                 return@LaunchedEffect
             }
 
@@ -1272,6 +1316,7 @@ fun SyncedLyricsList(
                 animationSpec = dynamicAnimationSpec
             )
             lastAutoScrolledLineIndex = currentLineIndex
+                userDetached = false
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -1338,6 +1383,46 @@ fun SyncedLyricsList(
                 footer()
             }
 
+            val resyncThresholdPx = with(density) { 48.dp.toPx() }
+            val showResync by remember(lines, snapperLayoutInfo) {
+                derivedStateOf {
+                    userDetached &&
+                        currentLineIndex in lines.indices &&
+                        abs(snapperLayoutInfo.distanceToIndexSnap(currentLineIndex)) > resyncThresholdPx
+                }
+            }
+            val currentIsAbove by remember(lines) {
+                derivedStateOf { listState.firstVisibleItemIndex > currentLineIndex }
+            }
+            LyricsResyncButton(
+                visible = showResync,
+                pointsUp = currentIsAbove,
+                containerColor = if (resyncContainerColor == Color.Unspecified) accentColor else resyncContainerColor,
+                contentColor = if (resyncContentColor == Color.Unspecified) Color.White else resyncContentColor,
+                onClick = {
+                    resyncScope.launch {
+                        val target = currentLineIndex
+                        if (target in lines.indices) {
+                            if (abs(listState.firstVisibleItemIndex - target) > 12) {
+                                listState.scrollToItem(target)
+                                snapToSnapIndex(listState, snapperLayoutInfo, target)
+                            } else {
+                                animateToSnapIndex(
+                                    listState = listState,
+                                    layoutInfo = snapperLayoutInfo,
+                                    targetIndex = target,
+                                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
+                                )
+                            }
+                            lastAutoScrolledLineIndex = target
+                        }
+                        userDetached = false
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 12.dp)
+            )
         }
     }
 }
