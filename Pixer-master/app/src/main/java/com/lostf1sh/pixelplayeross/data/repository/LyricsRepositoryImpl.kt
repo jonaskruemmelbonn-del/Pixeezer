@@ -8,7 +8,10 @@ import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.data.model.SyncedLine
 import com.lostf1sh.pixelplayeross.data.network.lyrics.BetterLyricsClient
 import com.lostf1sh.pixelplayeross.data.network.lyrics.LrcLibApiService
+import com.lostf1sh.pixelplayeross.data.network.lyrics.KuGouLyricsClient
 import com.lostf1sh.pixelplayeross.data.network.lyrics.NetEaseLyricsClient
+import com.lostf1sh.pixelplayeross.data.network.lyrics.QqMusicLyricsClient
+import com.lostf1sh.pixelplayeross.data.network.lyrics.SimpMusicLyricsClient
 import com.lostf1sh.pixelplayeross.data.preferences.UserPreferencesRepository
 import com.lostf1sh.pixelplayeross.utils.LyricsUtils
 import com.lostf1sh.pixelplayeross.utils.TtmlLyricsParser
@@ -29,6 +32,9 @@ class LyricsRepositoryImpl @Inject constructor(
     private val betterLyricsClient: BetterLyricsClient,
     private val lrcLibApiService: LrcLibApiService,
     private val netEaseClient: NetEaseLyricsClient,
+    private val kuGouClient: KuGouLyricsClient,
+    private val qqMusicClient: QqMusicLyricsClient,
+    private val simpMusicClient: SimpMusicLyricsClient,
     private val userPreferencesRepository: UserPreferencesRepository
 ) : LyricsRepository {
 
@@ -73,7 +79,10 @@ class LyricsRepositoryImpl @Inject constructor(
                 LyricsProviderId.DEEZER ->
                     if (song.contentUriString.startsWith("deezer://")) fetchDeezerLyrics(song) else null
                 LyricsProviderId.LRCLIB -> fetchLrcLib(song)
-                LyricsProviderId.NETEASE -> fetchNetEase(song)
+                LyricsProviderId.NETEASE -> fetchLrcProvider(song, LyricsProviderId.NETEASE) { t, a, d -> netEaseClient.fetchLrc(t, a, d) }
+                LyricsProviderId.KUGOU -> fetchLrcProvider(song, LyricsProviderId.KUGOU) { t, a, d -> kuGouClient.fetchLrc(t, a, d) }
+                LyricsProviderId.QQMUSIC -> fetchLrcProvider(song, LyricsProviderId.QQMUSIC) { t, a, d -> qqMusicClient.fetchLrc(t, a, d) }
+                LyricsProviderId.SIMPMUSIC -> fetchLrcProvider(song, LyricsProviderId.SIMPMUSIC) { t, a, d -> simpMusicClient.fetchLrc(t, a, d) }
                 else -> null
             } ?: continue
             if (result.hasSynced()) return result
@@ -155,16 +164,21 @@ class LyricsRepositoryImpl @Inject constructor(
         return parsed.copy(areFromRemote = true, provider = LyricsProviderId.LRCLIB)
     }
 
-    // ---- NetEase (line-synced, zusaetzlicher Anbieter) -------------------------------------------
+    // ---- Zusaetzliche zeilengenaue Anbieter (NetEase, KuGou, QQ Music, SimpMusic) ------------------
 
-    private suspend fun fetchNetEase(song: Song): Lyrics? {
+    /** Gemeinsamer Ablauf fuer alle zusaetzlichen Anbieter, die einen LRC-Text (mit Zeitstempeln) liefern. */
+    private suspend fun fetchLrcProvider(
+        song: Song,
+        providerId: String,
+        fetch: suspend (title: String, artist: String, durationMs: Long) -> String?
+    ): Lyrics? {
         val title = cleanTitle(song.title).ifBlank { song.title.trim() }
         val artist = primaryArtist(song)
         if (title.isBlank()) return null
-        val raw = attempt { netEaseClient.fetchLrc(title, artist, song.duration) } ?: return null
+        val raw = attempt { fetch(title, artist, song.duration) } ?: return null
         val parsed = LyricsUtils.parseLyrics(raw)
         if (parsed.synced.isNullOrEmpty()) return null
-        return parsed.copy(areFromRemote = true, provider = LyricsProviderId.NETEASE)
+        return parsed.copy(areFromRemote = true, provider = providerId)
     }
 
     // ---- helpers ------------------------------------------------------------------------------

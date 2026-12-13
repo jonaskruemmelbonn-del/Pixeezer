@@ -1,4 +1,3 @@
-• Songtext-Anbieter: Reihenfolge und Reserve einstellbar (BetterLyrics, Deezer, LRCLIB, NetEase)
-• Neuer zusätzlicher Anbieter für zeilengenaue Songtexte, damit fast jeder Song Texte hat
-• Unter dem Songtext steht jetzt der Anbieter, der den Text wirklich geliefert hat
-• Ein Tipp auf die Titel-Kapsel oben im Songtext-Bildschirm führt zurück zum großen Cover
+• Neue Songtext-Anbieter: KuGou, QQ Music und SimpMusic (Reihenfolge und Ein/Aus unter Einstellungen → Darstellung → Songtext-Anbieter)
+• Der Anbieter wird am Ende der Lyrics korrekt angezeigt
+• Tippen auf die Titel-Kapsel in den Lyrics führt zurück zum großen Cover

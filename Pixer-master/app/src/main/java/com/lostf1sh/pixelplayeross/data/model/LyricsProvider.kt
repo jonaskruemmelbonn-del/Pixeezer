@@ -5,7 +5,10 @@ object LyricsProviderId {
     const val DEEZER = "DEEZER"
     const val LRCLIB = "LRCLIB"
     const val NETEASE = "NETEASE"
-    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE)
+    const val KUGOU = "KUGOU"
+    const val QQMUSIC = "QQMUSIC"
+    const val SIMPMUSIC = "SIMPMUSIC"
+    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE, KUGOU, QQMUSIC, SIMPMUSIC)
 }
 
 data class LyricsProviderSetting(val id: String, val enabled: Boolean)
@@ -33,6 +36,9 @@ object LyricsProviders {
         LyricsProviderId.BETTERLYRICS -> "BetterLyrics"
         LyricsProviderId.LRCLIB -> "LRCLIB"
         LyricsProviderId.NETEASE -> "NetEase Cloud Music"
+        LyricsProviderId.KUGOU -> "KuGou"
+        LyricsProviderId.QQMUSIC -> "QQ Music"
+        LyricsProviderId.SIMPMUSIC -> "SimpMusic"
         else -> "Deezer"
     }
 
@@ -40,6 +46,9 @@ object LyricsProviders {
         LyricsProviderId.BETTERLYRICS -> "https://docs.betterlyrics.org"
         LyricsProviderId.LRCLIB -> "https://lrclib.net"
         LyricsProviderId.NETEASE -> "https://music.163.com"
+        LyricsProviderId.KUGOU -> "https://www.kugou.com"
+        LyricsProviderId.QQMUSIC -> "https://y.qq.com"
+        LyricsProviderId.SIMPMUSIC -> "https://www.simpmusic.org"
         else -> "https://deezer.com"
     }
 }

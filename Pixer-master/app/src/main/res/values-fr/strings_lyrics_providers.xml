@@ -8,4 +8,7 @@
     <string name="lyrics_provider_desc_netease">Fournisseur supplémentaire de paroles par ligne (non officiel)</string>
     <string name="lyrics_provider_move_up">Monter</string>
     <string name="lyrics_provider_move_down">Descendre</string>
+    <string name="lyrics_provider_desc_kugou">Fournisseur supplémentaire de paroles par ligne (non officiel)</string>
+    <string name="lyrics_provider_desc_qqmusic">Fournisseur supplémentaire de paroles par ligne (non officiel)</string>
+    <string name="lyrics_provider_desc_simpmusic">Base de paroles communautaire (expérimental)</string>
 </resources>

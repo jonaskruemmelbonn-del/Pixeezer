@@ -649,6 +649,9 @@ fun SettingsCategoryScreen(
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.BETTERLYRICS -> R.string.lyrics_provider_desc_betterlyrics
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.LRCLIB -> R.string.lyrics_provider_desc_lrclib
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.NETEASE -> R.string.lyrics_provider_desc_netease
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.KUGOU -> R.string.lyrics_provider_desc_kugou
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.QQMUSIC -> R.string.lyrics_provider_desc_qqmusic
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.SIMPMUSIC -> R.string.lyrics_provider_desc_simpmusic
                                                             else -> R.string.lyrics_provider_desc_deezer
                                                         }
                                                     ),

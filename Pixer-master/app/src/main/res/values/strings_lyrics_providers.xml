@@ -8,4 +8,7 @@
     <string name="lyrics_provider_desc_netease">Extra provider for line-synced lyrics (unofficial)</string>
     <string name="lyrics_provider_move_up">Move up</string>
     <string name="lyrics_provider_move_down">Move down</string>
+    <string name="lyrics_provider_desc_kugou">Extra provider for line-synced lyrics (unofficial)</string>
+    <string name="lyrics_provider_desc_qqmusic">Extra provider for line-synced lyrics (unofficial)</string>
+    <string name="lyrics_provider_desc_simpmusic">Community lyrics database (experimental)</string>
 </resources>
