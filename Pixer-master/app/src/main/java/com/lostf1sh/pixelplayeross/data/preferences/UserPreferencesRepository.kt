@@ -218,6 +218,7 @@ constructor(
         val IMMERSIVE_LYRICS_TIMEOUT = longPreferencesKey("immersive_lyrics_timeout")
         val USE_ANIMATED_LYRICS = booleanPreferencesKey("use_animated_lyrics")
         val ANIMATED_LYRICS_BLUR_ENABLED = booleanPreferencesKey("animated_lyrics_blur_enabled")
+        val PLAYER_COVER_BLUR_ENABLED = booleanPreferencesKey("player_cover_blur_enabled")
         val ANIMATED_LYRICS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("animated_lyrics_blur_strength")
 
         val IS_GENRE_GRID_VIEW = booleanPreferencesKey("is_genre_grid_view")
@@ -1476,6 +1477,15 @@ constructor(
     suspend fun setUseAnimatedLyrics(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.USE_ANIMATED_LYRICS] = enabled
+        }
+    }
+
+    val playerCoverBlurEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.PLAYER_COVER_BLUR_ENABLED] ?: true }
+
+    suspend fun setPlayerCoverBlurEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PLAYER_COVER_BLUR_ENABLED] = enabled
         }
     }
 

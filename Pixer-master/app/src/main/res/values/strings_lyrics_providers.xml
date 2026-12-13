@@ -11,4 +11,7 @@
     <string name="lyrics_provider_desc_kugou">Extra provider for line-synced lyrics (unofficial)</string>
     <string name="lyrics_provider_desc_qqmusic">Extra provider for line-synced lyrics (unofficial)</string>
     <string name="lyrics_provider_desc_simpmusic">Community lyrics database (experimental)</string>
+    <string name="setcat_player_look_section">Player look</string>
+    <string name="setcat_player_cover_blur_title">Blurred cover background</string>
+    <string name="setcat_player_cover_blur_subtitle">Soft, blurred album art behind the full-screen player</string>
 </resources>

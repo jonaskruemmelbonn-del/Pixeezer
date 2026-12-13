@@ -1,5 +1,7 @@
 package com.lostf1sh.pixelplayeross.presentation.components.player
 
+import com.lostf1sh.pixelplayeross.data.preferences.dataStore
+import kotlinx.coroutines.flow.map
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -779,11 +781,18 @@ fun FullPlayerContent(
             animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
             label = "orientationAlpha"
         )
+        val coverBlurFlow = remember(context) {
+            context.dataStore.data.map { it[androidx.datastore.preferences.core.booleanPreferencesKey("player_cover_blur_enabled")] ?: true }
+        }
+        val coverBlurEnabled by coverBlurFlow.collectAsStateWithLifecycle(initialValue = true)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = contentAlpha }
         ) {
+            if (coverBlurEnabled) {
+                AmbientCoverBackground(artUri = song.albumArtUriString)
+            }
             if (useDeezerPlayer) {
                 DeezerFullPlayerBody(
                     song = song,

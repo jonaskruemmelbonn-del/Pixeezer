@@ -11,4 +11,7 @@
     <string name="lyrics_provider_desc_kugou">Zusätzlicher Anbieter für zeilengenaue Texte (inoffiziell)</string>
     <string name="lyrics_provider_desc_qqmusic">Zusätzlicher Anbieter für zeilengenaue Texte (inoffiziell)</string>
     <string name="lyrics_provider_desc_simpmusic">Community-Songtext-Datenbank (experimentell)</string>
+    <string name="setcat_player_look_section">Player-Look</string>
+    <string name="setcat_player_cover_blur_title">Unscharfer Cover-Hintergrund</string>
+    <string name="setcat_player_cover_blur_subtitle">Weich verwischtes Albumcover hinter dem Vollbild-Player</string>
 </resources>

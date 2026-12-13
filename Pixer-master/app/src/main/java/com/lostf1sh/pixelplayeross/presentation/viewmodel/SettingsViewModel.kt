@@ -654,6 +654,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val playerCoverBlurEnabled: StateFlow<Boolean> =
+        userPreferencesRepository.playerCoverBlurEnabledFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setPlayerCoverBlurEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setPlayerCoverBlurEnabled(enabled) }
+    }
+
     val lyricsProviders: StateFlow<List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>> =
         userPreferencesRepository.lyricsProvidersFlow
             .stateIn(viewModelScope, SharingStarted.Eagerly, com.lostf1sh.pixelplayeross.data.model.LyricsProviders.default())

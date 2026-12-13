@@ -614,6 +614,17 @@ fun SettingsCategoryScreen(
                                 )
                             }
 
+                            val playerCoverBlur by settingsViewModel.playerCoverBlurEnabled.collectAsStateWithLifecycle()
+                            SettingsSubsection(title = stringResource(R.string.setcat_player_look_section)) {
+                                SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_player_cover_blur_title),
+                                    subtitle = stringResource(R.string.setcat_player_cover_blur_subtitle),
+                                    checked = playerCoverBlur,
+                                    onCheckedChange = { settingsViewModel.setPlayerCoverBlurEnabled(it) },
+                                    leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                            }
+
                             val lyricsProviders by settingsViewModel.lyricsProviders.collectAsStateWithLifecycle()
                             SettingsSubsection(title = stringResource(R.string.setcat_lyrics_providers_section)) {
                                 Text(
