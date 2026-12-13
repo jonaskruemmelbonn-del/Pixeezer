@@ -8,4 +8,7 @@
     <string name="lyrics_status_plain">Nur Text</string>
     <string name="lyrics_status_none">Nicht gefunden</string>
     <string name="lyrics_resync">Aktuelle Zeile</string>
+    <string name="lyrics_more_provider">Anbieter</string>
+    <string name="lyrics_more_provider_current">Aktuell: %1$s</string>
+    <string name="lyrics_more_provider_none">Noch keine Lyrics gefunden</string>
 </resources>

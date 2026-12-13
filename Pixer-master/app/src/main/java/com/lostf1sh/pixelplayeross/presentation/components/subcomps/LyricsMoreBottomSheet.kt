@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.components.subcomps
 
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -84,6 +85,8 @@ fun LyricsMoreBottomSheet(
     onShowTranslationChange: (Boolean) -> Unit,
     onShowRomanizationChange: (Boolean) -> Unit,
     immersiveLyricsEnabled: Boolean,
+    currentProviderName: String? = null,
+    onChangeProvider: () -> Unit = {},
     // BottomToggleRow params
     isShuffleEnabled: Boolean,
     repeatMode: Int,
@@ -124,6 +127,51 @@ fun LyricsMoreBottomSheet(
 
             val itemBackgroundColor = contentColor.copy(alpha = 0.08f)
 
+
+            // Anbieter-Gruppe: Songtext-Anbieter fuer diesen Song waehlen
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    modifier = Modifier.padding(start = 6.dp, bottom = 6.dp),
+                    text = stringResource(R.string.lyrics_more_provider),
+                    color = accentColor,
+                    style = MaterialTheme.typography.bodyLargeEmphasized
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.lyrics_provider_change)) },
+                    supportingContent = {
+                        Text(
+                            text = if (currentProviderName != null) {
+                                stringResource(R.string.lyrics_more_provider_current, currentProviderName)
+                            } else {
+                                stringResource(R.string.lyrics_more_provider_none)
+                            }
+                        )
+                    },
+                    leadingContent = {
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Rounded.Refresh,
+                            contentDescription = null
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(itemBackgroundColor)
+                        .clickable {
+                            onDismissRequest()
+                            onChangeProvider()
+                        },
+                    colors = ListItemDefaults.colors(
+                        containerColor = Color.Transparent,
+                        headlineColor = contentColor,
+                        supportingColor = contentColor.copy(alpha = 0.7f),
+                        leadingIconColor = contentColor
+                    )
+                )
+            }
 
             // Appearance Group
             Column(

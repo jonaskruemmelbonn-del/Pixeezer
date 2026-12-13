@@ -8,4 +8,7 @@
     <string name="lyrics_status_plain">Texte seul</string>
     <string name="lyrics_status_none">Introuvable</string>
     <string name="lyrics_resync">Ligne actuelle</string>
+    <string name="lyrics_more_provider">Fournisseur</string>
+    <string name="lyrics_more_provider_current">Actuel : %1$s</string>
+    <string name="lyrics_more_provider_none">Aucune parole trouvée</string>
 </resources>

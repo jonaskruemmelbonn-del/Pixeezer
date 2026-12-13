@@ -721,15 +721,21 @@ fun LyricsSheet(
                 }
 
                 if (providerPickerState.visible) {
-                    LyricsProviderPickerSheet(
-                        state = providerPickerState,
-                        currentProviderId = lyrics?.provider,
-                        containerColor = backgroundColor,
-                        contentColor = onBackgroundColor,
-                        accentColor = lyricHighlightColor,
-                        onSelect = onSelectProvider,
-                        onDismiss = onDismissProviderPicker
-                    )
+                    MaterialTheme(
+                        colorScheme = colorScheme,
+                        typography = MaterialTheme.typography,
+                        shapes = MaterialTheme.shapes
+                    ) {
+                        LyricsProviderPickerSheet(
+                            state = providerPickerState,
+                            currentProviderId = lyrics?.provider,
+                            containerColor = backgroundColor,
+                            contentColor = onBackgroundColor,
+                            accentColor = lyricHighlightColor,
+                            onSelect = onSelectProvider,
+                            onDismiss = onDismissProviderPicker
+                        )
+                    }
                 }
 
                 when (showSyncedLyrics) {
@@ -799,29 +805,17 @@ fun LyricsSheet(
                                 resyncContainerColor = backgroundColor,
                                 resyncContentColor = onBackgroundColor,
                                 footer = {
-                                    item(key = "provider_text") {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 16.dp, bottom = 8.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            if (lyrics?.areFromRemote == true) {
-                                                ProviderText(
-                                                    providerText = context.resources.getString(R.string.lyrics_provided_by),
-                                                    providerName = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(lyrics?.provider),
-                                                    uri = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.url(lyrics?.provider),
-                                                    textAlign = TextAlign.Center,
-                                                    accentColor = lyricHighlightColor,
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(bottom = 12.dp)
-                                                )
-                                            }
-                                            LyricsProviderChip(
-                                                onClick = onOpenProviderPicker,
-                                                containerColor = backgroundColor,
-                                                contentColor = onBackgroundColor
+                                    if (lyrics?.areFromRemote == true) {
+                                        item(key = "provider_text") {
+                                            ProviderText(
+                                                providerText = context.resources.getString(R.string.lyrics_provided_by),
+                                                providerName = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(lyrics?.provider),
+                                                uri = com.lostf1sh.pixelplayeross.data.model.LyricsProviders.url(lyrics?.provider),
+                                                textAlign = TextAlign.Center,
+                                                accentColor = lyricHighlightColor,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 16.dp)
                                             )
                                         }
                                     }
@@ -1071,6 +1065,13 @@ fun LyricsSheet(
                         }
                     },
                     immersiveLyricsEnabled = immersiveLyricsEnabled,
+                    currentProviderName = lyrics?.provider?.let {
+                        com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(it)
+                    },
+                    onChangeProvider = {
+                        resetImmersiveTimer()
+                        onOpenProviderPicker()
+                    },
                     isShuffleEnabled = isShuffleEnabled,
                     repeatMode = repeatMode,
                     isFavoriteProvider = isFavoriteProvider,
@@ -1268,6 +1269,8 @@ fun SyncedLyricsList(
             }
 
             if (listState.isScrollInProgress && !isPreviewSeeking) return@LaunchedEffect
+            // Hat der Nutzer selbst gescrollt, bleibt die Liste stehen, bis er den Button nutzt (oder 12 s Ruhe).
+            if (userDetached && !isPreviewSeeking) return@LaunchedEffect
 
             val lineJumpDistance = if (lastAutoScrolledLineIndex >= 0) {
                 abs(currentLineIndex - lastAutoScrolledLineIndex)
@@ -1386,42 +1389,58 @@ fun SyncedLyricsList(
             val resyncThresholdPx = with(density) { 48.dp.toPx() }
             val showResync by remember(lines, snapperLayoutInfo) {
                 derivedStateOf {
-                    userDetached &&
-                        currentLineIndex in lines.indices &&
-                        abs(snapperLayoutInfo.distanceToIndexSnap(currentLineIndex)) > resyncThresholdPx
+                    if (!userDetached || currentLineIndex !in lines.indices) {
+                        false
+                    } else {
+                        val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == currentLineIndex }
+                        // Nicht sichtbar = sicher weg; sichtbar = nur wenn merklich neben der Hervorhebung.
+                        !visible || abs(snapperLayoutInfo.distanceToIndexSnap(currentLineIndex)) > resyncThresholdPx
+                    }
                 }
             }
             val currentIsAbove by remember(lines) {
                 derivedStateOf { listState.firstVisibleItemIndex > currentLineIndex }
             }
+            val doResync: suspend () -> Unit = {
+                val target = currentLineIndex
+                if (target in lines.indices) {
+                    if (abs(listState.firstVisibleItemIndex - target) > 12) {
+                        listState.scrollToItem(target)
+                        snapToSnapIndex(listState, snapperLayoutInfo, target)
+                    } else {
+                        animateToSnapIndex(
+                            listState = listState,
+                            layoutInfo = snapperLayoutInfo,
+                            targetIndex = target,
+                            animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
+                        )
+                    }
+                    lastAutoScrolledLineIndex = target
+                }
+                userDetached = false
+            }
+            // Nach 12 s ohne Beruehrung springt die Liste von selbst zurueck.
+            val isUserScrolling = listState.isScrollInProgress
+            LaunchedEffect(userDetached, isUserScrolling) {
+                if (userDetached && !isUserScrolling) {
+                    kotlinx.coroutines.delay(12_000)
+                    doResync()
+                }
+            }
+            // Im Immersive-Modus sitzt unten der Pfeil zum Einblenden der Steuerung: Button darueber setzen.
+            val resyncBottomPadding by androidx.compose.animation.core.animateDpAsState(
+                targetValue = if (immersiveMode) 96.dp else 12.dp,
+                label = "resyncBottomPadding"
+            )
             LyricsResyncButton(
                 visible = showResync,
                 pointsUp = currentIsAbove,
                 containerColor = if (resyncContainerColor == Color.Unspecified) accentColor else resyncContainerColor,
                 contentColor = if (resyncContentColor == Color.Unspecified) Color.White else resyncContentColor,
-                onClick = {
-                    resyncScope.launch {
-                        val target = currentLineIndex
-                        if (target in lines.indices) {
-                            if (abs(listState.firstVisibleItemIndex - target) > 12) {
-                                listState.scrollToItem(target)
-                                snapToSnapIndex(listState, snapperLayoutInfo, target)
-                            } else {
-                                animateToSnapIndex(
-                                    listState = listState,
-                                    layoutInfo = snapperLayoutInfo,
-                                    targetIndex = target,
-                                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
-                                )
-                            }
-                            lastAutoScrolledLineIndex = target
-                        }
-                        userDetached = false
-                    }
-                },
+                onClick = { resyncScope.launch { doResync() } },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 12.dp)
+                    .padding(bottom = resyncBottomPadding)
             )
         }
     }
