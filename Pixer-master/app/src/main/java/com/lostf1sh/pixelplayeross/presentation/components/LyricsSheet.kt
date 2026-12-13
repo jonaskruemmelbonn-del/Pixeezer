@@ -657,6 +657,15 @@ fun LyricsSheet(
             )
             val staticListState = rememberLazyListState()
 
+            // Tippen auf die Titel-Kapsel oben geht zurueck zum grossen Cover (wie der Zurueck-Knopf unten).
+            val pillInteraction = remember { MutableInteractionSource() }
+            val pillPressed by pillInteraction.collectIsPressedAsState()
+            val pillScale by animateFloatAsState(
+                targetValue = if (pillPressed) 0.96f else 1f,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium, dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "headerPillScale"
+            )
+
             Box(
                 modifier = Modifier
                     .align(Alignment.Start)
@@ -680,12 +689,22 @@ fun LyricsSheet(
                         song = song,
                         modifier = Modifier
                             .align(Alignment.TopStart)
+                            .graphicsLayer {
+                                scaleX = pillScale
+                                scaleY = pillScale
+                            }
                             .padding(
                                 top = 4.dp, bottom = 24.dp, start = 18.dp, end = 18.dp
                             )
                             .background(
                                 color = backgroundColor,
                                 shape = CircleShape
+                            )
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = pillInteraction,
+                                indication = androidx.compose.foundation.LocalIndication.current,
+                                onClick = onBackClick
                             )
                             .wrapContentWidth()
                             .animateContentSize(),
