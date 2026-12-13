@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.data.preferences
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import com.lostf1sh.pixelplayeross.data.model.Playlist
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -126,10 +127,10 @@ class PlaylistPreferencesRepository @Inject constructor(
                     val songId = trackIdStr.toLongOrNull() ?: return@forEach
                     val song = SongEntity(
                         id = songId,
-                        title = track.attributes?.title ?: "Unknown Title",
-                        artistName = track.attributes?.artistName ?: "Unknown Artist",
+                        title = track.attributes?.title ?: UnknownLabels.title,
+                        artistName = track.attributes?.artistName ?: UnknownLabels.artist,
                         artistId = 0L,
-                        albumName = track.attributes?.albumName ?: "Unknown Album",
+                        albumName = track.attributes?.albumName ?: UnknownLabels.album,
                         albumId = 0L,
                         contentUriString = "deezer://track/$songId",
                         albumArtUriString = track.attributes?.image?.medium ?: track.attributes?.image?.large,
@@ -159,15 +160,15 @@ class PlaylistPreferencesRepository @Inject constructor(
                 musicDao.insertArtistsIgnoreConflicts(listOf(
                     com.lostf1sh.pixelplayeross.data.database.ArtistEntity(
                         id = 0L,
-                        name = "Unknown Artist",
+                        name = UnknownLabels.artist,
                         trackCount = 0
                     )
                 ))
                 musicDao.insertAlbumsIgnoreConflicts(listOf(
                     com.lostf1sh.pixelplayeross.data.database.AlbumEntity(
                         id = 0L,
-                        title = "Unknown Album",
-                        artistName = "Unknown Artist",
+                        title = UnknownLabels.album,
+                        artistName = UnknownLabels.artist,
                         artistId = 0L,
                         albumArtUriString = null,
                         songCount = 0,
@@ -202,11 +203,11 @@ class PlaylistPreferencesRepository @Inject constructor(
             }
 
             musicDao.insertArtistsIgnoreConflicts(listOf(
-                com.lostf1sh.pixelplayeross.data.database.ArtistEntity(id = 0L, name = "Unknown Artist", trackCount = 0)
+                com.lostf1sh.pixelplayeross.data.database.ArtistEntity(id = 0L, name = UnknownLabels.artist, trackCount = 0)
             ))
             musicDao.insertAlbumsIgnoreConflicts(listOf(
                 com.lostf1sh.pixelplayeross.data.database.AlbumEntity(
-                    id = 0L, title = "Unknown Album", artistName = "Unknown Artist", artistId = 0L,
+                    id = 0L, title = UnknownLabels.album, artistName = UnknownLabels.artist, artistId = 0L,
                     albumArtUriString = null, songCount = 0, dateAdded = System.currentTimeMillis(), year = 0
                 )
             ))
@@ -249,8 +250,8 @@ class PlaylistPreferencesRepository @Inject constructor(
                     newAlbumsInPage++
                     val albumEntity = com.lostf1sh.pixelplayeross.data.database.AlbumEntity(
                         id = albumId,
-                        title = albumItem.attributes?.name ?: "Unknown Album",
-                        artistName = albumItem.attributes?.artist?.name ?: "Unknown Artist",
+                        title = albumItem.attributes?.name ?: UnknownLabels.album,
+                        artistName = albumItem.attributes?.artist?.name ?: UnknownLabels.artist,
                         artistId = albumItem.attributes?.artist?.id ?: 0L,
                         albumArtUriString = albumItem.attributes?.image?.let { it.full ?: it.large ?: it.medium },
                         songCount = albumItem.attributes?.nbTracks ?: 0,
@@ -331,7 +332,7 @@ class PlaylistPreferencesRepository @Inject constructor(
                     item.attributes?.let { attr ->
                         com.lostf1sh.pixelplayeross.data.database.ArtistEntity(
                             id = attr.id,
-                            name = attr.name ?: "Unknown Artist",
+                            name = attr.name ?: UnknownLabels.artist,
                             trackCount = 0,
                             imageUrl = attr.pictures?.medium,
                             fanCount = attr.nbFans

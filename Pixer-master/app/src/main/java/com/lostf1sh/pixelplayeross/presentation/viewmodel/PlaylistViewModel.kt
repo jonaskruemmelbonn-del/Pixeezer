@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.viewmodel
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import android.net.Uri
 import android.content.Intent
 import android.widget.Toast
@@ -215,9 +216,9 @@ class PlaylistViewModel @Inject constructor(
                             Song(
                                 id = track.id,
                                 title = title,
-                                artist = track.attributes.artistName ?: "Unknown Artist",
+                                artist = track.attributes.artistName ?: UnknownLabels.artist,
                                 artistId = 0L,
-                                album = track.attributes.albumName ?: "Unknown Album",
+                                album = track.attributes.albumName ?: UnknownLabels.album,
                                 albumId = 0L,
                                 path = "",
                                 contentUriString = "deezer://track/${track.id}",
@@ -392,9 +393,9 @@ class PlaylistViewModel @Inject constructor(
                         Song(
                             id = track.id,
                             title = title,
-                            artist = track.attributes.artistName ?: "Unknown Artist",
+                            artist = track.attributes.artistName ?: UnknownLabels.artist,
                             artistId = 0L,
-                            album = track.attributes.albumName ?: "Unknown Album",
+                            album = track.attributes.albumName ?: UnknownLabels.album,
                             albumId = 0L,
                             path = "",
                             contentUriString = "deezer://track/${track.id}",
@@ -448,9 +449,9 @@ class PlaylistViewModel @Inject constructor(
                         Song(
                             id = track.id,
                             title = title,
-                            artist = track.attributes.artistName ?: "Unknown Artist",
+                            artist = track.attributes.artistName ?: UnknownLabels.artist,
                             artistId = 0L,
-                            album = track.attributes.albumName ?: "Unknown Album",
+                            album = track.attributes.albumName ?: UnknownLabels.album,
                             albumId = 0L,
                             path = "",
                             contentUriString = "deezer://track/${track.id}",

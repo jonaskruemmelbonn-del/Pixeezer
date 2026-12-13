@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.viewmodel
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
@@ -227,9 +228,9 @@ class ExternalMediaStateHolder @Inject constructor(
              } else null
         }
 
-        val finalTitle = storeTitle ?: metadata.title ?: displayName ?: "Unknown Title"
-        val finalArtist = storeArtist ?: metadata.artist ?: "Unknown Artist"
-        val finalAlbum = storeAlbum ?: metadata.album ?: "Unknown Album"
+        val finalTitle = storeTitle ?: metadata.title ?: displayName ?: UnknownLabels.title
+        val finalArtist = storeArtist ?: metadata.artist ?: UnknownLabels.artist
+        val finalAlbum = storeAlbum ?: metadata.album ?: UnknownLabels.album
         // Use metadata duration if store duration is missing or 0
         val finalDuration = storeDuration?.takeIf { it > 0 } ?: metadata.durationMs ?: 0L
 

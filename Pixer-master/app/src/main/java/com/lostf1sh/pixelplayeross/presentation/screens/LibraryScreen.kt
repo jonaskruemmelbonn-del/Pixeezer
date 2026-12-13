@@ -1016,7 +1016,11 @@ fun LibraryScreen(
                                     folderRootPath = playerUiState.folderSourceRootPath.ifBlank {
                                         Environment.getExternalStorageDirectory().path
                                     },
-                                    folderRootLabel = playerUiState.folderSource.displayName,
+                                    folderRootLabel = stringResource(
+                                        if (playerUiState.folderSource == com.lostf1sh.pixelplayeross.data.model.FolderSource.SD_CARD)
+                                            R.string.presentation_batch_d_storage_sd_card
+                                        else R.string.presentation_batch_d_storage_internal
+                                    ),
                                     onFolderClick = { playerViewModel.navigateToFolder(it) },
                                     onNavigateBack = { playerViewModel.navigateBackFolder() },
                                     isShuffleEnabled = isShuffleEnabled,

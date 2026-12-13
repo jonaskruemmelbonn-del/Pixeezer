@@ -71,6 +71,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.NavController
 import com.lostf1sh.pixelplayeross.R
+import com.lostf1sh.pixelplayeross.presentation.stats.displayNameRes
 import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.data.stats.StatsTimeRange
 import com.lostf1sh.pixelplayeross.presentation.components.MiniPlayerHeight
@@ -648,7 +649,7 @@ private fun RecentlyPlayedEmptyState(
             Text(
                 text = stringResource(
                     R.string.presentation_batch_b_recent_empty_title,
-                    range.displayName.lowercase()
+                    stringResource(range.displayNameRes()).lowercase()
                 ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold

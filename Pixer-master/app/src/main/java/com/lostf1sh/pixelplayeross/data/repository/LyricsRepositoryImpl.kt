@@ -1,5 +1,9 @@
 package com.lostf1sh.pixelplayeross.data.repository
 
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.coroutineScope
 import com.lostf1sh.pixelplayeross.data.model.Lyrics
 import com.lostf1sh.pixelplayeross.data.model.LyricsProviderId
 import com.lostf1sh.pixelplayeross.data.model.LyricsProviders
@@ -67,28 +71,50 @@ class LyricsRepositoryImpl @Inject constructor(
         return lyrics
     }
 
+    /**
+     * Fragt die aktivierten Anbieter mit einem kleinen Vorsprung parallel ab (bis zu [PARALLEL_WINDOW]
+     * gleichzeitig), wertet die Ergebnisse aber strikt in der vom Nutzer gewaehlten Reihenfolge aus:
+     * Der erste Anbieter in der Liste mit zeitsynchronem Text gewinnt, sobald alle davor fertig sind.
+     * Dadurch bleibt die Prioritaet erhalten, aber ein langsamer Anbieter bremst die anderen nicht aus.
+     */
     private suspend fun resolveLyrics(
         song: Song,
         providers: List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>
-    ): Lyrics? {
+    ): Lyrics? = coroutineScope {
+        val active = providers.filter { it.enabled }
+        val jobs = arrayOfNulls<Deferred<Lyrics?>>(active.size)
+
+        fun start(index: Int) {
+            if (index >= active.size || jobs[index] != null) return
+            val id = active[index].id
+            jobs[index] = async { fetchFromProvider(song, id) }
+        }
+
+        for (i in 0 until minOf(PARALLEL_WINDOW, active.size)) start(i)
+
         var plainFallback: Lyrics? = null
-        for (provider in providers) {
-            if (!provider.enabled) continue
-            val result = when (provider.id) {
-                LyricsProviderId.BETTERLYRICS -> fetchWordSynced(song)
-                LyricsProviderId.DEEZER ->
-                    if (song.contentUriString.startsWith("deezer://")) fetchDeezerLyrics(song) else null
-                LyricsProviderId.LRCLIB -> fetchLrcLib(song)
-                LyricsProviderId.NETEASE -> fetchLrcProvider(song, LyricsProviderId.NETEASE) { t, a, d -> netEaseClient.fetchLrc(t, a, d) }
-                LyricsProviderId.KUGOU -> fetchLrcProvider(song, LyricsProviderId.KUGOU) { t, a, d -> kuGouClient.fetchLrc(t, a, d) }
-                LyricsProviderId.QQMUSIC -> fetchLrcProvider(song, LyricsProviderId.QQMUSIC) { t, a, d -> qqMusicClient.fetchLrc(t, a, d) }
-                LyricsProviderId.SIMPMUSIC -> fetchLrcProvider(song, LyricsProviderId.SIMPMUSIC) { t, a, d -> simpMusicClient.fetchLrc(t, a, d) }
-                else -> null
-            } ?: continue
-            if (result.hasSynced()) return result
+        for (i in active.indices) {
+            start(i + PARALLEL_WINDOW)
+            val result = jobs[i]?.await() ?: continue
+            if (result.hasSynced()) {
+                coroutineContext.cancelChildren()
+                return@coroutineScope result
+            }
             if (plainFallback == null) plainFallback = result
         }
-        return plainFallback
+        plainFallback
+    }
+
+    private suspend fun fetchFromProvider(song: Song, id: String): Lyrics? = when (id) {
+        LyricsProviderId.BETTERLYRICS -> fetchWordSynced(song)
+        LyricsProviderId.DEEZER ->
+            if (song.contentUriString.startsWith("deezer://")) fetchDeezerLyrics(song) else null
+        LyricsProviderId.LRCLIB -> fetchLrcLib(song)
+        LyricsProviderId.NETEASE -> fetchLrcProvider(song, id) { t, a, d -> netEaseClient.fetchLrc(t, a, d) }
+        LyricsProviderId.KUGOU -> fetchLrcProvider(song, id) { t, a, d -> kuGouClient.fetchLrc(t, a, d) }
+        LyricsProviderId.QQMUSIC -> fetchLrcProvider(song, id) { t, a, d -> qqMusicClient.fetchLrc(t, a, d) }
+        LyricsProviderId.SIMPMUSIC -> fetchLrcProvider(song, id) { t, a, d -> simpMusicClient.fetchLrc(t, a, d) }
+        else -> null
     }
 
     // ---- Better Lyrics (word-synced) ----------------------------------------------------------
@@ -253,6 +279,7 @@ class LyricsRepositoryImpl @Inject constructor(
         const val MAX_CACHE_ENTRIES = 200
         const val DURATION_TOLERANCE_MS = 20_000L
         const val SEARCH_DURATION_TOLERANCE_S = 3.0
+        const val PARALLEL_WINDOW = 3
 
         val TITLE_BRACKETS = Regex(
             """\s*[(\[][^)\]]*\b(?:feat\.?|ft\.?|featuring|with|remaster(?:ed)?|version|edit|mono|stereo|deluxe|bonus)\b[^)\]]*[)\]]""",

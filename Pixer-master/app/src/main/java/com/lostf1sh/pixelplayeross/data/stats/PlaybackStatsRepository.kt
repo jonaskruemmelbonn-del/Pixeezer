@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.data.stats
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import android.content.Context
 import android.util.AtomicFile
 import com.google.gson.Gson
@@ -302,7 +303,7 @@ class PlaybackStatsRepository @Inject constructor(
         val topGenres = segmentsBySong.entries
             .groupBy { (songId, _) ->
                 val genre = songMap[songId]?.genre
-                if (genre.isNullOrBlank()) "Unknown Genre" else genre
+                if (genre.isNullOrBlank()) UnknownLabels.genre else genre
             }
             .map { (genre, groupedSongs) ->
                 val flattened = groupedSongs.flatMap { it.value }
@@ -1006,7 +1007,7 @@ class PlaybackStatsRepository @Inject constructor(
                 val end = yearMonth.atDay(endDay).plusDays(1).atStartOfDay(zoneId).toInstant()
                 add(
                     TimelineBucket(
-                        label = "Week ${index + 1}",
+                        label = UnknownLabels.week(index + 1),
                         startMillis = start.toEpochMilli(),
                         endMillis = end.toEpochMilli(),
                         inclusiveEnd = false

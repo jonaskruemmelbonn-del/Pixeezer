@@ -179,7 +179,7 @@ fun PlaylistBottomSheet(
                     isFoldersTab = false,
                     currentFolder = null,
                     folderRootPath = "",
-                    folderRootLabel = "Internal Storage",
+                    folderRootLabel = stringResource(com.lostf1sh.pixelplayeross.R.string.presentation_batch_d_storage_internal),
                     onFolderClick = { },
                     onNavigateBack = { }
                 )

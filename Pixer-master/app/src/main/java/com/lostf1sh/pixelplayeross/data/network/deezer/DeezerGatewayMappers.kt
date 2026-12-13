@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.data.network.deezer
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import com.lostf1sh.pixelplayeross.data.database.AlbumEntity
 import com.lostf1sh.pixelplayeross.data.database.ArtistEntity
 import com.lostf1sh.pixelplayeross.data.database.PlaylistEntity
@@ -33,10 +34,10 @@ fun GwSong.toSongEntity(): SongEntity {
     val songId = sngId.toLongOrNull() ?: 0L
     return SongEntity(
         id = songId,
-        title = title ?: "Unknown Title",
-        artistName = artistName ?: "Unknown Artist",
+        title = title ?: UnknownLabels.title,
+        artistName = artistName ?: UnknownLabels.artist,
         artistId = 0L,
-        albumName = albumTitle ?: "Unknown Album",
+        albumName = albumTitle ?: UnknownLabels.album,
         albumId = 0L,
         contentUriString = "deezer://track/$songId",
         albumArtUriString = coverUrl(albumPicture),
@@ -54,10 +55,10 @@ fun GwSong.toSong(): Song {
     val songId = sngId
     return Song(
         id = songId,
-        title = title ?: "Unknown Title",
-        artist = artistName ?: "Unknown Artist",
+        title = title ?: UnknownLabels.title,
+        artist = artistName ?: UnknownLabels.artist,
         artistId = artId?.toLongOrNull() ?: 0L,
-        album = albumTitle ?: "Unknown Album",
+        album = albumTitle ?: UnknownLabels.album,
         albumId = albId?.toLongOrNull() ?: 0L,
         path = "",
         contentUriString = "deezer://track/$songId",
@@ -74,8 +75,8 @@ fun GwAlbumFavorite.toAlbumEntity(): AlbumEntity? {
     val id = albId?.toLongOrNull() ?: return null
     return AlbumEntity(
         id = id,
-        title = albumTitle ?: "Unknown Album",
-        artistName = artistName ?: "Unknown Artist",
+        title = albumTitle ?: UnknownLabels.album,
+        artistName = artistName ?: UnknownLabels.artist,
         artistId = artId?.toLongOrNull() ?: 0L,
         albumArtUriString = coverUrl(albumPicture),
         songCount = nbSongs,
@@ -88,7 +89,7 @@ fun GwArtistFavorite.toArtistEntity(): ArtistEntity? {
     val id = artId.toLongOrNull() ?: return null
     return ArtistEntity(
         id = id,
-        name = artistName ?: "Unknown Artist",
+        name = artistName ?: UnknownLabels.artist,
         trackCount = 0,
         imageUrl = artistPictureUrl(artPicture),
         fanCount = nbFans

@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.viewmodel
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Immutable
@@ -206,10 +207,10 @@ class ArtistDetailViewModel @Inject constructor(
             val topTracks = topTracksResponse?.data?.included?.mapIndexed { index, track ->
                 Song(
                     id = track.id,
-                    title = track.attributes?.title ?: "Unknown Title",
+                    title = track.attributes?.title ?: UnknownLabels.title,
                     artist = track.attributes?.artistName ?: artistInfo?.name ?: "",
                     artistId = id,
-                    album = track.attributes?.albumName ?: "Unknown Album",
+                    album = track.attributes?.albumName ?: UnknownLabels.album,
                     albumId = 0L,
                     path = "",
                     contentUriString = "deezer://track/${track.id}",
@@ -232,7 +233,7 @@ class ArtistDetailViewModel @Inject constructor(
                 item.id?.toLongOrNull()?.let { albumId ->
                     com.lostf1sh.pixelplayeross.data.model.Album(
                         id = albumId,
-                        title = item.attributes?.name ?: "Unknown Album",
+                        title = item.attributes?.name ?: UnknownLabels.album,
                         artist = item.attributes?.artist?.name ?: artistInfo?.name ?: "",
                         albumArtUriString = item.attributes?.image?.let { it.full ?: it.large ?: it.medium },
                         songCount = item.attributes?.nbTracks ?: 0,
@@ -247,7 +248,7 @@ class ArtistDetailViewModel @Inject constructor(
                 item.attributes?.let { attr ->
                     Artist(
                         id = attr.id,
-                        name = attr.name ?: "Unknown Artist",
+                        name = attr.name ?: UnknownLabels.artist,
                         songCount = 0,
                         imageUrl = attr.pictures?.let { it.full ?: it.large ?: it.medium },
                         customImageUri = null,
@@ -361,7 +362,7 @@ private fun buildAlbumSections(songs: List<Song>): List<ArtistAlbumSection> {
             val albumArtUri = albumSongs.firstNotNullOfOrNull { it.albumArtUriString }
             ArtistAlbumSection(
                 albumId = key.first,
-                title = (key.second.takeIf { it.isNotBlank() } ?: "Unknown Album"),
+                title = (key.second.takeIf { it.isNotBlank() } ?: UnknownLabels.album),
                 year = albumYear,
                 albumArtUriString = albumArtUri,
                 songs = sortedSongs

@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.viewmodel
 
+import com.lostf1sh.pixelplayeross.utils.UnknownLabels
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -158,7 +159,7 @@ class GenreDetailViewModel @Inject constructor(
 
                     val sections = buildDisplaySections(songs, SortOption.ARTIST)
                     val flattened = flattenSections(sections, artistMap)
-                    val sorted = songs.sortedBy { it.artist ?: "Unknown Artist" }
+                    val sorted = songs.sortedBy { it.artist ?: UnknownLabels.artist }
                     
                     ProcessingResult(genre, songs, sorted, sections, flattened)
                 }
@@ -195,8 +196,8 @@ class GenreDetailViewModel @Inject constructor(
                 val sections = buildDisplaySections(currentState.songs, newSort)
                 val flattened = flattenSections(sections, artistMap)
                 val sorted = when (newSort) {
-                    SortOption.ARTIST -> currentState.songs.sortedBy { it.artist ?: "Unknown Artist" }
-                    SortOption.ALBUM -> currentState.songs.sortedBy { it.album ?: "Unknown Album" }
+                    SortOption.ARTIST -> currentState.songs.sortedBy { it.artist ?: UnknownLabels.artist }
+                    SortOption.ALBUM -> currentState.songs.sortedBy { it.album ?: UnknownLabels.album }
                     SortOption.TITLE -> currentState.songs.sortedBy { it.title }
                 }
                 Triple(sections, flattened, sorted)
@@ -278,10 +279,10 @@ class GenreDetailViewModel @Inject constructor(
     private fun buildDisplaySections(songs: List<Song>, sort: SortOption): List<SectionData> {
         return when (sort) {
             SortOption.ARTIST -> {
-                val sorted = songs.sortedBy { it.artist ?: "Unknown Artist" }
-                val grouped = sorted.groupBy { it.artist ?: "Unknown Artist" }
+                val sorted = songs.sortedBy { it.artist ?: UnknownLabels.artist }
+                val grouped = sorted.groupBy { it.artist ?: UnknownLabels.artist }
                 grouped.map { (artist, artistSongs) ->
-                    val albums = artistSongs.groupBy { it.album ?: "Unknown Album" }.map { (albumName, albumSongs) ->
+                    val albums = artistSongs.groupBy { it.album ?: UnknownLabels.album }.map { (albumName, albumSongs) ->
                         val sortedAlbumSongs = albumSongs.sortedWith(
                             compareBy<Song> { it.discNumber ?: 1 }
                                 .thenBy { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE }
@@ -293,8 +294,8 @@ class GenreDetailViewModel @Inject constructor(
                 }
             }
             SortOption.ALBUM -> {
-                val sorted = songs.sortedBy { it.album ?: "Unknown Album" }
-                val grouped = sorted.groupBy { it.album ?: "Unknown Album" }
+                val sorted = songs.sortedBy { it.album ?: UnknownLabels.album }
+                val grouped = sorted.groupBy { it.album ?: UnknownLabels.album }
                 grouped.map { (album, albumSongs) ->
                     val sortedAlbumSongs = albumSongs.sortedWith(
                         compareBy<Song> { it.discNumber ?: 1 }
