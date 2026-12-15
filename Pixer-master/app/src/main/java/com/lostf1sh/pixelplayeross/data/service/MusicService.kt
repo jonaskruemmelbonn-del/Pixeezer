@@ -1630,10 +1630,9 @@ class MusicService : MediaLibraryService() {
             return
         }
 
-        val allowBackgroundPlayback = runCatching {
-            userPreferencesRepository.keepPlayingInBackgroundFlow.first()
-        }.getOrDefault(keepPlayingInBackground)
-        val shouldRestorePlaying = snapshot.playWhenReady && allowBackgroundPlayback
+        // Die Warteschlange und die Position werden wiederhergestellt, die Wiedergabe startet aber
+        // nie von selbst: Wer die App oeffnet, soll selbst auf Play tippen.
+        val shouldRestorePlaying = false
 
         val restoredItems = snapshot.items.mapNotNull(::buildMediaItemFromSnapshot)
         if (restoredItems.isEmpty()) {

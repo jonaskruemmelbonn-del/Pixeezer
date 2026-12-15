@@ -1,2 +1,1 @@
-• Anbieter wechseln jetzt in den Songtext-Einstellungen (⋮ in den Lyrics → Anbieter)
-• Button „Aktuelle Zeile“ überarbeitet: bleibt sichtbar, pausiert das Mitscrollen und sitzt nicht mehr hinter dem Pfeil für die Steuerung
+• Die Musik startet beim Öffnen der App nicht mehr von selbst: Queue und Position bleiben erhalten, abgespielt wird erst nach Tippen auf Play
