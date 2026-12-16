@@ -1508,7 +1508,7 @@ constructor(
     }
 
     val autoWordTimingEnabledFlow: Flow<Boolean> = dataStore.data
-        .map { preferences -> preferences[PreferencesKeys.AUTO_WORD_TIMING_ENABLED] ?: true }
+        .map { preferences -> preferences[PreferencesKeys.AUTO_WORD_TIMING_ENABLED] ?: false }
 
     suspend fun setAutoWordTimingEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->

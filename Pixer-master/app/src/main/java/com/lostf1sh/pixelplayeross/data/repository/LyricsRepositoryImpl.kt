@@ -52,7 +52,7 @@ class LyricsRepositoryImpl @Inject constructor(
 
     /** Ergaenzt bei zeilengenauen Texten geschaetzte Wortzeiten, wenn die Option aktiv ist. */
     private suspend fun applyAutoWordTiming(lyrics: Lyrics): Lyrics {
-        val enabled = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(true)
+        val enabled = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(false)
         if (!enabled) return lyrics
         return runCatching { com.lostf1sh.pixelplayeross.utils.AutoWordTiming.enrich(lyrics) }.getOrDefault(lyrics)
     }
@@ -74,7 +74,7 @@ class LyricsRepositoryImpl @Inject constructor(
             listOf(com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting(override, true)) +
                 configured.filter { it.id != override }
         } else configured
-        val autoWordTiming = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(true)
+        val autoWordTiming = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(false)
         val key = "${song.id}|p=${LyricsProviders.serialize(providers)}|aw=${if (autoWordTiming) 1 else 0}"
 
         if (!forceRefresh) {

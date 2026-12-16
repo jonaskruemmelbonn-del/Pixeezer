@@ -656,7 +656,7 @@ class SettingsViewModel @Inject constructor(
 
     val autoWordTimingEnabled: StateFlow<Boolean> =
         userPreferencesRepository.autoWordTimingEnabledFlow
-            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setAutoWordTimingEnabled(enabled: Boolean) {
         viewModelScope.launch { userPreferencesRepository.setAutoWordTimingEnabled(enabled) }
