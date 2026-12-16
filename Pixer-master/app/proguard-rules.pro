@@ -206,3 +206,7 @@
     public static int d(...);
     public static int i(...);
 }
+
+# ONNX Runtime (KI-Wortzeiten): JNI ruft Klassen per Name auf
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

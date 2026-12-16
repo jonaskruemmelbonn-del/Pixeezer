@@ -155,6 +155,7 @@ class SettingsViewModel @Inject constructor(
     private val lyricsRepository: LyricsRepository,
     private val musicRepository: MusicRepository,
     val appUpdater: com.lostf1sh.pixelplayeross.data.repository.AppUpdater,
+    private val wordAlignmentManager: com.lostf1sh.pixelplayeross.data.ai.WordAlignmentManager,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -661,6 +662,28 @@ class SettingsViewModel @Inject constructor(
     fun setAutoWordTimingEnabled(enabled: Boolean) {
         viewModelScope.launch { userPreferencesRepository.setAutoWordTimingEnabled(enabled) }
     }
+
+    val aiWordAlignmentEnabled: StateFlow<Boolean> =
+        userPreferencesRepository.aiWordAlignmentEnabledFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val aiModelStatus: StateFlow<com.lostf1sh.pixelplayeross.data.ai.AiModelStatus> = wordAlignmentManager.modelStatus
+    val aiActivity: StateFlow<String?> = wordAlignmentManager.activity
+    val aiReport: StateFlow<String> = wordAlignmentManager.report
+    val aiInspecting: StateFlow<Boolean> = wordAlignmentManager.inspecting
+
+    fun setAiWordAlignmentEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setAiWordAlignmentEnabled(enabled)
+            if (enabled) {
+                if (wordAlignmentManager.modelStatus.value.installed) wordAlignmentManager.requestRefresh()
+                else wordAlignmentManager.downloadModel()
+            }
+        }
+    }
+
+    fun downloadAiModel() = wordAlignmentManager.downloadModel()
+    fun deleteAiModel() = wordAlignmentManager.deleteModel()
+    fun inspectAiModel() = wordAlignmentManager.inspectModel()
 
     val playerCoverBlurEnabled: StateFlow<Boolean> =
         userPreferencesRepository.playerCoverBlurEnabledFlow

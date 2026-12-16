@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_ai_section">Wort-KI (experimentell)</string>
+    <string name="setcat_ai_switch_title">KI-Wortzeiten</string>
+    <string name="setcat_ai_switch_subtitle">Berechnet bei zeilengenauen Texten die Wortzeiten mit einem Modell direkt auf dem Gerät. Einmaliger Download von ca. 95 MB. Läuft im Hintergrund; bei Fehlern gelten die geschätzten Zeiten.</string>
+    <string name="setcat_ai_model_missing">Modell nicht installiert</string>
+    <string name="setcat_ai_model_ready">Modell installiert (%1$d MB)</string>
+    <string name="setcat_ai_model_downloading">Modell wird geladen … %1$d %%</string>
+    <string name="setcat_ai_model_download">Modell laden (ca. 95 MB)</string>
+    <string name="setcat_ai_model_delete">Modell löschen</string>
+    <string name="setcat_ai_model_inspect">Modell prüfen</string>
+    <string name="setcat_ai_model_inspecting">Prüfe …</string>
+    <string name="setcat_ai_activity">Gerade aktiv: %1$s</string>
+</resources>

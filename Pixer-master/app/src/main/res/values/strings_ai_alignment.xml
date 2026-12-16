@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_ai_section">Word AI (experimental)</string>
+    <string name="setcat_ai_switch_title">AI word timing</string>
+    <string name="setcat_ai_switch_subtitle">Calculates word timings for line-synced lyrics with a model on your device. One-time download of about 95 MB. Runs in the background; if anything fails, the estimated timings are used.</string>
+    <string name="setcat_ai_model_missing">Model not installed</string>
+    <string name="setcat_ai_model_ready">Model installed (%1$d MB)</string>
+    <string name="setcat_ai_model_downloading">Downloading model … %1$d %%</string>
+    <string name="setcat_ai_model_download">Download model (about 95 MB)</string>
+    <string name="setcat_ai_model_delete">Delete model</string>
+    <string name="setcat_ai_model_inspect">Check model</string>
+    <string name="setcat_ai_model_inspecting">Checking …</string>
+    <string name="setcat_ai_activity">Working on: %1$s</string>
+</resources>

@@ -47,11 +47,14 @@ interface LyricsLoadCallback {
 @Singleton
 class LyricsStateHolder @Inject constructor(
     private val musicRepository: MusicRepository,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val wordAlignmentManager: com.lostf1sh.pixelplayeross.data.ai.WordAlignmentManager
 ) {
     private var scope: CoroutineScope? = null
     private var loadingJob: Job? = null
     private var loadCallback: LyricsLoadCallback? = null
+    private var lastLoadedSong: Song? = null
+    private var lastSourcePreference: LyricsSourcePreference? = null
 
     // Sync offset per song in milliseconds
     private val _currentSongSyncOffset = MutableStateFlow(0)
@@ -134,7 +137,14 @@ class LyricsStateHolder @Inject constructor(
             } catch (_: Exception) {
                 // Auswahl gilt trotzdem fuer die aktuelle Wiedergabe.
             }
-            loadCallback?.onLyricsLoaded(song.id, lyrics)
+            val enhanced = try {
+                wordAlignmentManager.enhance(song, lyrics, enqueue = true)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                lyrics
+            }
+            loadCallback?.onLyricsLoaded(song.id, enhanced)
         }
     }
 
@@ -148,6 +158,25 @@ class LyricsStateHolder @Inject constructor(
     ) {
         scope = coroutineScope
         loadCallback = callback
+
+        // Neue KI-Wortzeiten fuer den aktuellen Song: Text still neu laden (ohne Ladeanzeige).
+        coroutineScope.launch {
+            wordAlignmentManager.completed.collect { finishedId ->
+                val song = lastLoadedSong ?: return@collect
+                val pref = lastSourcePreference ?: return@collect
+                if (finishedId != "*" && finishedId != song.id) return@collect
+                val refreshed = try {
+                    withContext(Dispatchers.IO) { musicRepository.getLyrics(song = song, sourcePreference = pref) }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    null
+                }
+                if (refreshed != null && lastLoadedSong?.id == song.id) {
+                    loadCallback?.onLyricsLoaded(song.id, refreshed)
+                }
+            }
+        }
 
         coroutineScope.launch {
             stablePlayerState
@@ -169,6 +198,8 @@ class LyricsStateHolder @Inject constructor(
     fun loadLyricsForSong(song: Song, sourcePreference: LyricsSourcePreference) {
         loadingJob?.cancel()
         val targetSongId = song.id
+        lastLoadedSong = song
+        lastSourcePreference = sourcePreference
 
         loadingJob = scope?.launch {
             loadCallback?.onLoadingStarted(targetSongId)

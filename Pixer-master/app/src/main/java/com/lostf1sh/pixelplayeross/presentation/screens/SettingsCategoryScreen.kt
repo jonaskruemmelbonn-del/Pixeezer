@@ -636,6 +636,102 @@ fun SettingsCategoryScreen(
                                 )
                             }
 
+                            val aiEnabled by settingsViewModel.aiWordAlignmentEnabled.collectAsStateWithLifecycle()
+                            val aiModel by settingsViewModel.aiModelStatus.collectAsStateWithLifecycle()
+                            val aiActivity by settingsViewModel.aiActivity.collectAsStateWithLifecycle()
+                            val aiReport by settingsViewModel.aiReport.collectAsStateWithLifecycle()
+                            val aiInspecting by settingsViewModel.aiInspecting.collectAsStateWithLifecycle()
+                            SettingsSubsection(title = stringResource(R.string.setcat_ai_section)) {
+                                SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_ai_switch_title),
+                                    subtitle = stringResource(R.string.setcat_ai_switch_subtitle),
+                                    checked = aiEnabled,
+                                    onCheckedChange = { settingsViewModel.setAiWordAlignmentEnabled(it) },
+                                    leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Text(
+                                            text = when {
+                                                aiModel.downloading -> stringResource(
+                                                    R.string.setcat_ai_model_downloading,
+                                                    (aiModel.progress * 100).toInt()
+                                                )
+                                                aiModel.installed -> stringResource(
+                                                    R.string.setcat_ai_model_ready,
+                                                    (aiModel.sizeBytes / 1_000_000L).toInt()
+                                                )
+                                                else -> stringResource(R.string.setcat_ai_model_missing)
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        if (aiModel.downloading) {
+                                            androidx.compose.material3.LinearProgressIndicator(
+                                                progress = { aiModel.progress },
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
+                                        aiModel.error?.let { message ->
+                                            Text(
+                                                text = message,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.error
+                                            )
+                                        }
+                                        aiActivity?.let { activity ->
+                                            Text(
+                                                text = stringResource(R.string.setcat_ai_activity, activity),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        if (aiReport.isNotBlank()) {
+                                            androidx.compose.foundation.text.selection.SelectionContainer {
+                                                Text(
+                                                    text = aiReport,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            if (!aiModel.installed) {
+                                                androidx.compose.material3.FilledTonalButton(
+                                                    onClick = { settingsViewModel.downloadAiModel() },
+                                                    enabled = !aiModel.downloading,
+                                                    shape = RoundedCornerShape(50)
+                                                ) { Text(stringResource(R.string.setcat_ai_model_download)) }
+                                            } else {
+                                                androidx.compose.material3.FilledTonalButton(
+                                                    onClick = { settingsViewModel.inspectAiModel() },
+                                                    enabled = !aiInspecting,
+                                                    shape = RoundedCornerShape(50)
+                                                ) {
+                                                    Text(
+                                                        stringResource(
+                                                            if (aiInspecting) R.string.setcat_ai_model_inspecting
+                                                            else R.string.setcat_ai_model_inspect
+                                                        )
+                                                    )
+                                                }
+                                                androidx.compose.material3.OutlinedButton(
+                                                    onClick = { settingsViewModel.deleteAiModel() },
+                                                    shape = RoundedCornerShape(50)
+                                                ) { Text(stringResource(R.string.setcat_ai_model_delete)) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
                             val lyricsProviders by settingsViewModel.lyricsProviders.collectAsStateWithLifecycle()
                             SettingsSubsection(title = stringResource(R.string.setcat_lyrics_providers_section)) {
                                 Text(

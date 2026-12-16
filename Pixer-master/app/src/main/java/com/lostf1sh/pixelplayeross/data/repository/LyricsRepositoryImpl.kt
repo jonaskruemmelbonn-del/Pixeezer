@@ -39,7 +39,8 @@ class LyricsRepositoryImpl @Inject constructor(
     private val kuGouClient: KuGouLyricsClient,
     private val qqMusicClient: QqMusicLyricsClient,
     private val simpMusicClient: SimpMusicLyricsClient,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val wordAlignmentManager: com.lostf1sh.pixelplayeross.data.ai.WordAlignmentManager
 ) : LyricsRepository {
 
     private data class CacheEntry(val lyrics: Lyrics?, val createdAtMs: Long)
@@ -48,13 +49,28 @@ class LyricsRepositoryImpl @Inject constructor(
     private val cache = ConcurrentHashMap<String, CacheEntry>()
 
     override suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics? =
-        attempt { fetchFromProvider(song, providerId) }?.let { applyAutoWordTiming(it) }
+        attempt { fetchFromProvider(song, providerId) }?.let { finalizeLyrics(song, it, enqueueAi = false) }
+
+    /**
+     * Setzt KI-Wortzeiten (falls vorhanden bzw. in Berechnung) und danach, wenn aktiv, geschaetzte
+     * Wortzeiten fuer alle Zeilen ein, die noch keine Wortzeiten haben.
+     */
+    private suspend fun finalizeLyrics(song: Song, lyrics: Lyrics, enqueueAi: Boolean): Lyrics {
+        val enhanced = runCatching { wordAlignmentManager.enhance(song, lyrics, enqueueAi) }.getOrDefault(lyrics)
+        return applyAutoWordTiming(enhanced)
+    }
 
     /** Ergaenzt bei zeilengenauen Texten geschaetzte Wortzeiten, wenn die Option aktiv ist. */
     private suspend fun applyAutoWordTiming(lyrics: Lyrics): Lyrics {
         val enabled = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(false)
         if (!enabled) return lyrics
-        return runCatching { com.lostf1sh.pixelplayeross.utils.AutoWordTiming.enrich(lyrics) }.getOrDefault(lyrics)
+        val lines = lyrics.synced ?: return lyrics
+        if (lines.isEmpty()) return lyrics
+        // Anbieter mit echten Wortzeiten bleiben unveraendert.
+        if (lines.any { !it.words.isNullOrEmpty() && it.wordsEndTime == null }) return lyrics
+        return runCatching {
+            lyrics.copy(synced = com.lostf1sh.pixelplayeross.utils.AutoWordTiming.enrichLines(lines))
+        }.getOrDefault(lyrics)
     }
 
     override suspend fun setPreferredProvider(song: Song, providerId: String?) {
@@ -81,14 +97,14 @@ class LyricsRepositoryImpl @Inject constructor(
             cache[key]?.let { entry ->
                 val fresh = entry.lyrics != null ||
                     System.currentTimeMillis() - entry.createdAtMs < MISS_CACHE_MS
-                if (fresh) return entry.lyrics
+                if (fresh) return entry.lyrics?.let { finalizeLyrics(song, it, enqueueAi = true) }
             }
         }
 
-        val lyrics = resolveLyrics(song, providers)?.let { applyAutoWordTiming(it) }
+        val lyrics = resolveLyrics(song, providers)
         if (cache.size >= MAX_CACHE_ENTRIES) cache.clear()
         cache[key] = CacheEntry(lyrics, System.currentTimeMillis())
-        return lyrics
+        return lyrics?.let { finalizeLyrics(song, it, enqueueAi = true) }
     }
 
     /**

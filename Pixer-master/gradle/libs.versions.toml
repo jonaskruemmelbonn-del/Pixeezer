@@ -88,6 +88,7 @@ truth = "1.4.5"
 
 retrofit = "3.0.0"
 okhttp = "5.4.0"
+onnxruntime = "1.22.0"
 navigationRuntimeKtx = "2.9.8"
 uiautomator = "2.3.0"
 benchmarkMacroJunit4 = "1.4.1"
@@ -183,6 +184,7 @@ tensorflow-lite-support = { module = "org.tensorflow:tensorflow-lite-support", v
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 wavy-slider = { module = "ir.mahozad.multiplatform:wavy-slider", version.ref = "wavySlider" }
 checker-qual = { group = "org.checkerframework", name = "checker-qual", version.ref = "checkerframework" }
+onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
 taglib = { group = "io.github.kyant0", name = "taglib", version.ref = "taglib" }
 jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jaudiotagger" }
 vorbisjava-core = { group = "org.gagravarr", name = "vorbis-java-core", version.ref = "vorbisjava" }

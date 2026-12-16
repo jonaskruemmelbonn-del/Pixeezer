@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_ai_section">IA des mots (expérimental)</string>
+    <string name="setcat_ai_switch_title">Minutage des mots par IA</string>
+    <string name="setcat_ai_switch_subtitle">Calcule le minutage des mots pour les paroles synchronisées par ligne avec un modèle sur l’appareil. Téléchargement unique d’environ 95 Mo. Fonctionne en arrière-plan ; en cas d’échec, les minutages estimés sont utilisés.</string>
+    <string name="setcat_ai_model_missing">Modèle non installé</string>
+    <string name="setcat_ai_model_ready">Modèle installé (%1$d Mo)</string>
+    <string name="setcat_ai_model_downloading">Téléchargement du modèle … %1$d %%</string>
+    <string name="setcat_ai_model_download">Télécharger le modèle (environ 95 Mo)</string>
+    <string name="setcat_ai_model_delete">Supprimer le modèle</string>
+    <string name="setcat_ai_model_inspect">Vérifier le modèle</string>
+    <string name="setcat_ai_model_inspecting">Vérification …</string>
+    <string name="setcat_ai_activity">En cours : %1$s</string>
+</resources>

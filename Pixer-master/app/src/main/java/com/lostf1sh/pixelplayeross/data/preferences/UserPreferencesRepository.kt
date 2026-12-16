@@ -220,6 +220,7 @@ constructor(
         val ANIMATED_LYRICS_BLUR_ENABLED = booleanPreferencesKey("animated_lyrics_blur_enabled")
         val LYRICS_PROVIDER_OVERRIDES = stringPreferencesKey("lyrics_provider_overrides_v1")
         val AUTO_WORD_TIMING_ENABLED = booleanPreferencesKey("auto_word_timing_enabled")
+        val AI_WORD_ALIGNMENT_ENABLED = booleanPreferencesKey("ai_word_alignment_enabled")
         val PLAYER_COVER_BLUR_ENABLED = booleanPreferencesKey("player_cover_blur_enabled")
         val ANIMATED_LYRICS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("animated_lyrics_blur_strength")
 
@@ -1513,6 +1514,15 @@ constructor(
     suspend fun setAutoWordTimingEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.AUTO_WORD_TIMING_ENABLED] = enabled
+        }
+    }
+
+    val aiWordAlignmentEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.AI_WORD_ALIGNMENT_ENABLED] ?: false }
+
+    suspend fun setAiWordAlignmentEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AI_WORD_ALIGNMENT_ENABLED] = enabled
         }
     }
 
