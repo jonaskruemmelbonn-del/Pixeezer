@@ -1,5 +1,10 @@
 package com.lostf1sh.pixelplayeross.presentation.components
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -297,4 +302,46 @@ private fun ProviderPickerRow(
             }
         }
     }
+}
+
+private class SmoothAnchor(var positionMs: Long, var timeMs: Long)
+
+/**
+ * Glaettet die Abspielposition fuer die Lyrics. Der Player meldet die Position nur alle 250 ms
+ * (bei ausgeblendeter Steuerung sogar nur jede Sekunde). Das macht Wort-Fuellung und Zeilenwechsel
+ * ruckelig. Hier wird zwischen den Meldungen pro Bild weitergerechnet und bei jeder neuen
+ * Meldung nachgefuehrt. Spruenge (Spulen) werden sofort uebernommen.
+ */
+@Composable
+fun rememberSmoothPlaybackPosition(sampleMs: Long, isPlaying: Boolean): State<Long> {
+    val smooth = remember { mutableLongStateOf(sampleMs) }
+    val anchor = remember { SmoothAnchor(sampleMs, SystemClock.elapsedRealtime()) }
+    val playingState = rememberUpdatedState(isPlaying)
+
+    LaunchedEffect(sampleMs) {
+        val now = SystemClock.elapsedRealtime()
+        val estimate = if (playingState.value) anchor.positionMs + (now - anchor.timeMs) else anchor.positionMs
+        // Kleine Rueckwaerts-Korrekturen ignorieren wir, damit nichts zuckt; echte Spruenge gelten sofort.
+        if (!playingState.value || sampleMs > estimate || estimate - sampleMs > 150L) {
+            anchor.positionMs = sampleMs
+            anchor.timeMs = now
+            smooth.longValue = sampleMs
+        }
+    }
+
+    LaunchedEffect(isPlaying) {
+        if (!isPlaying) {
+            anchor.positionMs = smooth.longValue
+            anchor.timeMs = SystemClock.elapsedRealtime()
+            return@LaunchedEffect
+        }
+        anchor.positionMs = smooth.longValue
+        anchor.timeMs = SystemClock.elapsedRealtime()
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { }
+            val elapsed = SystemClock.elapsedRealtime() - anchor.timeMs
+            smooth.longValue = anchor.positionMs + elapsed.coerceAtMost(1_500L)
+        }
+    }
+    return smooth
 }

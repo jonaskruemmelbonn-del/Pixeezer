@@ -11,4 +11,7 @@
     <string name="lyrics_more_provider">Fournisseur</string>
     <string name="lyrics_more_provider_current">Actuel : %1$s</string>
     <string name="lyrics_more_provider_none">Aucune parole trouvée</string>
+    <string name="setcat_word_timing_section">Animation des paroles</string>
+    <string name="setcat_auto_word_timing_title">Minutage automatique des mots</string>
+    <string name="setcat_auto_word_timing_subtitle">Colore aussi les paroles ligne par ligne mot par mot (estimé, pas exact)</string>
 </resources>

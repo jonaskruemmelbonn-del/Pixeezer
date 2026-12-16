@@ -11,4 +11,7 @@
     <string name="lyrics_more_provider">Provider</string>
     <string name="lyrics_more_provider_current">Current: %1$s</string>
     <string name="lyrics_more_provider_none">No lyrics found yet</string>
+    <string name="setcat_word_timing_section">Lyrics animation</string>
+    <string name="setcat_auto_word_timing_title">Automatic word timing</string>
+    <string name="setcat_auto_word_timing_subtitle">Also fills line-synced lyrics word by word (estimated, not exact)</string>
 </resources>

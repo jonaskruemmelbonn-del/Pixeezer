@@ -804,6 +804,7 @@ fun LyricsSheet(
                                 showRomanization = showLyricsRomanization,
                                 resyncContainerColor = backgroundColor,
                                 resyncContentColor = onBackgroundColor,
+                                isPlaying = isPlaying,
                                 footer = {
                                     if (lyrics?.areFromRemote == true) {
                                         item(key = "provider_text") {
@@ -1186,6 +1187,8 @@ private fun LyricsPlaybackSeekBar(
     )
 }
 
+private const val SCROLL_LEAD_MS = 150L
+
 @OptIn(ExperimentalSnapperApi::class)
 @Composable
 fun SyncedLyricsList(
@@ -1211,6 +1214,7 @@ fun SyncedLyricsList(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     resyncContainerColor: Color = Color.Unspecified,
     resyncContentColor: Color = Color.Unspecified,
+    isPlaying: Boolean = true,
     footer: LazyListScope.() -> Unit = {}
 ) {
     val density = LocalDensity.current
@@ -1219,9 +1223,20 @@ fun SyncedLyricsList(
         positionOverrideMs ?: (playbackPosition + lyricsSyncOffset).coerceAtLeast(0L)
     }
     val isPreviewSeeking = positionOverrideMs != null
-    val currentLineIndex by remember(position, lines) {
+    // Pro Bild weitergerechnete Position (der Player meldet nur alle 250 ms bzw. 1 s).
+    val smoothPlayback = rememberSmoothPlaybackPosition(playbackPosition, isPlaying && !isPreviewSeeking)
+    val currentLineIndex by remember(lines, lyricsSyncOffset, positionOverrideMs) {
         derivedStateOf {
-            resolveCurrentLineIndex(lines = lines, position = position)
+            val pos = positionOverrideMs ?: (smoothPlayback.value + lyricsSyncOffset).coerceAtLeast(0L)
+            resolveCurrentLineIndex(lines = lines, position = pos)
+        }
+    }
+    // Das Scrollen startet einen Tick vor dem Zeilenwechsel, damit die Bewegung nicht hinterherhinkt.
+    val scrollTargetIndex by remember(lines, lyricsSyncOffset, positionOverrideMs) {
+        derivedStateOf {
+            val pos = positionOverrideMs
+                ?: (smoothPlayback.value + lyricsSyncOffset + SCROLL_LEAD_MS).coerceAtLeast(0L)
+            resolveCurrentLineIndex(lines = lines, position = pos)
         }
     }
     var hasAlignedInitialLine by remember(lines) { mutableStateOf(false) }
@@ -1250,20 +1265,20 @@ fun SyncedLyricsList(
         )
         val flingBehavior = rememberSnapperFlingBehavior(layoutInfo = snapperLayoutInfo)
 
-        LaunchedEffect(currentLineIndex, lines.size, metrics, isPreviewSeeking) {
+        LaunchedEffect(scrollTargetIndex, lines.size, metrics, isPreviewSeeking) {
             if (lines.isEmpty()) return@LaunchedEffect
-            if (currentLineIndex !in lines.indices) return@LaunchedEffect
+            if (scrollTargetIndex !in lines.indices) return@LaunchedEffect
             if (listState.layoutInfo.totalItemsCount == 0) return@LaunchedEffect
 
             if (!hasAlignedInitialLine) {
-                listState.scrollToItem(currentLineIndex)
+                listState.scrollToItem(scrollTargetIndex)
                 snapToSnapIndex(
                     listState = listState,
                     layoutInfo = snapperLayoutInfo,
-                    targetIndex = currentLineIndex
+                    targetIndex = scrollTargetIndex
                 )
                 hasAlignedInitialLine = true
-                lastAutoScrolledLineIndex = currentLineIndex
+                lastAutoScrolledLineIndex = scrollTargetIndex
                 userDetached = false
                 return@LaunchedEffect
             }
@@ -1273,40 +1288,41 @@ fun SyncedLyricsList(
             if (userDetached && !isPreviewSeeking) return@LaunchedEffect
 
             val lineJumpDistance = if (lastAutoScrolledLineIndex >= 0) {
-                abs(currentLineIndex - lastAutoScrolledLineIndex)
+                abs(scrollTargetIndex - lastAutoScrolledLineIndex)
             } else {
                 0
             }
 
             if (isPreviewSeeking) {
                 if (lineJumpDistance > 2) {
-                    listState.scrollToItem(currentLineIndex)
+                    listState.scrollToItem(scrollTargetIndex)
                     snapToSnapIndex(
                         listState = listState,
                         layoutInfo = snapperLayoutInfo,
-                        targetIndex = currentLineIndex
+                        targetIndex = scrollTargetIndex
                     )
                 } else {
                     animateToSnapIndex(
                         listState = listState,
                         layoutInfo = snapperLayoutInfo,
-                        targetIndex = currentLineIndex,
+                        targetIndex = scrollTargetIndex,
                         animationSpec = tween(durationMillis = 110, easing = FastOutSlowInEasing)
                     )
                 }
-                lastAutoScrolledLineIndex = currentLineIndex
+                lastAutoScrolledLineIndex = scrollTargetIndex
                 userDetached = false
                 return@LaunchedEffect
             }
 
             val dynamicAnimationSpec = if (useAnimatedLyrics) {
-                val currentLineTime = lines.getOrNull(currentLineIndex)?.time ?: 0
-                val nextLineTime = lines.getOrNull(currentLineIndex + 1)?.time ?: (currentLineTime + 1000)
-                val timeDiff = (nextLineTime - currentLineTime).coerceIn(250, 2000)
-                
+                val currentLineTime = lines.getOrNull(scrollTargetIndex)?.time ?: 0
+                val nextLineTime = lines.getOrNull(scrollTargetIndex + 1)?.time ?: (currentLineTime + 1000)
+                val lineLength = (nextLineTime - currentLineTime).coerceAtLeast(0)
+                // Schnell anlaufen und weich auslaufen; bei kurzen Zeilen kuerzer, damit nichts hinterherhinkt.
+                val scrollDuration = (lineLength * 0.55f).toInt().coerceIn(260, 650)
                 tween<Float>(
-                    durationMillis = timeDiff,
-                    easing = FastOutSlowInEasing
+                    durationMillis = scrollDuration,
+                    easing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
                 )
             } else {
                 autoscrollAnimationSpec
@@ -1315,10 +1331,10 @@ fun SyncedLyricsList(
             animateToSnapIndex(
                 listState = listState,
                 layoutInfo = snapperLayoutInfo,
-                targetIndex = currentLineIndex,
+                targetIndex = scrollTargetIndex,
                 animationSpec = dynamicAnimationSpec
             )
-            lastAutoScrolledLineIndex = currentLineIndex
+            lastAutoScrolledLineIndex = scrollTargetIndex
                 userDetached = false
         }
 
@@ -1352,10 +1368,18 @@ fun SyncedLyricsList(
                     } else Modifier
 
                     if (line.line.isNotBlank()) {
+                        // Nur die aktuelle Zeile bekommt die pro Bild geglaettete Position. Alle anderen
+                        // bekommen -1 (= nicht aktiv) und muessen deshalb nicht dauernd neu gezeichnet werden.
+                        val rowPosition = if (index == currentLineIndex) {
+                            positionOverrideMs
+                                ?: (smoothPlayback.value + lyricsSyncOffset).coerceAtLeast(0L)
+                        } else {
+                            -1L
+                        }
                         LyricLineRow(
                             line = line,
                             nextTime = nextTime,
-                            position = position,
+                            position = rowPosition,
                             distanceFromCurrent = distanceFromCurrent,
                             useAnimatedLyrics = useAnimatedLyrics,
                             animatedLyricsBlurEnabled = animatedLyricsBlurEnabled,
@@ -1481,50 +1505,47 @@ fun LyricLineRow(
     val unhighlightedColor = LocalContentColor.current.copy(alpha = 0.45f)
     val lineColor by animateColorAsState(
         targetValue = if (isCurrentLine) accentColor else unhighlightedColor,
-        animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
-        ) else tween(durationMillis = 250),
+        animationSpec = tween(durationMillis = if (useAnimatedLyrics) 300 else 250),
         label = "lineColor"
     )
 
+    // Weiche Abstufung nach Abstand zur aktiven Zeile statt harter Spruenge.
     val targetScale = if (useAnimatedLyrics) when (distanceFromCurrent) {
-        0 -> if (immersiveMode) 1.02f else 1.1f; 1 -> 0.95f; else -> 0.85f
+        0 -> if (immersiveMode) 1.02f else 1.06f; 1 -> 0.96f; 2 -> 0.92f; else -> 0.9f
     } else 1f
-    val targetPadding = if (useAnimatedLyrics) when (distanceFromCurrent) {
-        0 -> 32.dp; 1 -> 16.dp; else -> 8.dp
+    val targetPadding = if (useAnimatedLyrics) {
+        if (distanceFromCurrent == 0) 22.dp else 14.dp
     } else 12.dp
     val targetAlpha = if (useAnimatedLyrics) when (distanceFromCurrent) {
-        0 -> 1.0f; 1 -> 0.6f; else -> 0.3f
+        0 -> 1.0f; 1 -> 0.62f; 2 -> 0.46f; else -> 0.32f
     } else 1f
+
+    // Kurze Zeilen: knapp animieren, sonst kommt die Bewegung nie zur Ruhe (das "Zappeln").
+    val isFastLine = (lineEndTime - line.time) < 1_400L
+    val smoothSpec: AnimationSpec<Float> = if (useAnimatedLyrics) {
+        if (isFastLine) tween(durationMillis = 160)
+        else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy)
+    } else tween(durationMillis = 200)
 
     val scale by animateFloatAsState(
         targetValue = targetScale,
-        animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
-        ) else tween(durationMillis = 200),
+        animationSpec = smoothSpec,
         label = "lineScale"
     )
     val verticalPadding by animateDpAsState(
         targetValue = targetPadding,
-        animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
-        ) else tween(durationMillis = 200),
+        animationSpec = if (useAnimatedLyrics) tween(durationMillis = if (isFastLine) 160 else 380, easing = FastOutSlowInEasing)
+        else tween(durationMillis = 200),
         label = "linePadding"
     )
     val alpha by animateFloatAsState(
         targetValue = targetAlpha,
-        animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessLow,
-            dampingRatio = Spring.DampingRatioNoBouncy
-        ) else tween(durationMillis = 200),
+        animationSpec = smoothSpec,
         label = "lineAlpha"
     )
 
     val targetBlur = if (useAnimatedLyrics && animatedLyricsBlurEnabled && distanceFromCurrent > 0) {
-        (distanceFromCurrent * animatedLyricsBlurStrength).coerceAtMost(10f).dp
+        (distanceFromCurrent * animatedLyricsBlurStrength).coerceAtMost(8f).dp
     } else 0.dp
 
     val blurRadius by animateDpAsState(
@@ -1649,12 +1670,13 @@ fun LyricLineRow(
             }
         }
 
-        val wordEndTimes = remember(sanitizedWords, lineEndTime) {
+        val wordEndTimes = remember(sanitizedWords, lineEndTime, line.wordsEndTime) {
             val ws = requireNotNull(sanitizedWords)
             ws.mapIndexed { index, w ->
                 normalizeWordEndTime(
                     currentWordTimeMs = w.time.toLong(),
-                    nextWordTimeMs = ws.getOrNull(index + 1)?.time?.toLong() ?: lineEndTime,
+                    nextWordTimeMs = ws.getOrNull(index + 1)?.time?.toLong()
+                        ?: (line.wordsEndTime?.toLong() ?: lineEndTime),
                     lineEndTimeMs = lineEndTime
                 )
             }
@@ -1744,31 +1766,15 @@ fun LyricWordSpan(
     modifier: Modifier = Modifier,
     sweepProgress: Float? = null
 ) {
-    val wordAnimSpec = if (useAnimatedLyrics) spring<Float>(
-        stiffness = Spring.StiffnessVeryLow,
-        dampingRatio = Spring.DampingRatioMediumBouncy
-    ) else tween(durationMillis = 200)
-
+    // Keine federnden Wort-Animationen mehr: die Fuellung (Sweep) uebernimmt die Bewegung, ein zusaetzliches
+    // Aufploppen pro Wort wirkte unruhig und verschob die Nachbarwoerter.
     val color by animateColorAsState(
         targetValue = if (isHighlighted) highlightedColor else unhighlightedColor,
-        animationSpec = if (useAnimatedLyrics) spring(
-            stiffness = Spring.StiffnessVeryLow,
-            dampingRatio = Spring.DampingRatioMediumBouncy
-        ) else tween(durationMillis = 200),
+        animationSpec = tween(durationMillis = 180),
         label = "wordColor"
     )
-
-    val scale by animateFloatAsState(
-        targetValue = if (useAnimatedLyrics && isHighlighted) 1.10f else 1f,
-        animationSpec = wordAnimSpec,
-        label = "wordScale"
-    )
-
-    val alpha by animateFloatAsState(
-        targetValue = if (useAnimatedLyrics && !isHighlighted) 0.55f else 1f,
-        animationSpec = wordAnimSpec,
-        label = "wordAlpha"
-    )
+    val scale = 1f
+    val alpha = 1f
 
     Box(
         modifier = modifier,

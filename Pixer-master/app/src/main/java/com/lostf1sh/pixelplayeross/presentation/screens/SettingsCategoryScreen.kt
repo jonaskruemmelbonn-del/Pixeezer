@@ -625,6 +625,17 @@ fun SettingsCategoryScreen(
                                 )
                             }
 
+                            val autoWordTiming by settingsViewModel.autoWordTimingEnabled.collectAsStateWithLifecycle()
+                            SettingsSubsection(title = stringResource(R.string.setcat_word_timing_section)) {
+                                SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_auto_word_timing_title),
+                                    subtitle = stringResource(R.string.setcat_auto_word_timing_subtitle),
+                                    checked = autoWordTiming,
+                                    onCheckedChange = { settingsViewModel.setAutoWordTimingEnabled(it) },
+                                    leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                            }
+
                             val lyricsProviders by settingsViewModel.lyricsProviders.collectAsStateWithLifecycle()
                             SettingsSubsection(title = stringResource(R.string.setcat_lyrics_providers_section)) {
                                 Text(

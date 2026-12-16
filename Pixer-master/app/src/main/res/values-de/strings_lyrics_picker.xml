@@ -11,4 +11,7 @@
     <string name="lyrics_more_provider">Anbieter</string>
     <string name="lyrics_more_provider_current">Aktuell: %1$s</string>
     <string name="lyrics_more_provider_none">Noch keine Lyrics gefunden</string>
+    <string name="setcat_word_timing_section">Songtext-Animation</string>
+    <string name="setcat_auto_word_timing_title">Automatische Wortzeiten</string>
+    <string name="setcat_auto_word_timing_subtitle">Färbt auch zeilengenaue Texte Wort für Wort ein (geschätzt, nicht exakt)</string>
 </resources>

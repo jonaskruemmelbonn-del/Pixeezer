@@ -654,6 +654,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val autoWordTimingEnabled: StateFlow<Boolean> =
+        userPreferencesRepository.autoWordTimingEnabledFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setAutoWordTimingEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setAutoWordTimingEnabled(enabled) }
+    }
+
     val playerCoverBlurEnabled: StateFlow<Boolean> =
         userPreferencesRepository.playerCoverBlurEnabledFlow
             .stateIn(viewModelScope, SharingStarted.Eagerly, true)

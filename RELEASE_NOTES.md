@@ -1,1 +1,3 @@
-• Die Musik startet beim Öffnen der App nicht mehr von selbst: Queue und Position bleiben erhalten, abgespielt wird erst nach Tippen auf Play
+• Lyrics laufen jetzt flüssiger: Position wird pro Bild geglättet, Scrollen startet einen Tick früher, weichere Abstufung, kein Wackeln mehr bei schnellen Zeilen
+• Neu: Automatische Wortzeiten – auch zeilengenaue Texte werden Wort für Wort eingefärbt (abschaltbar unter Darstellung → Songtext-Animation)
+• Anbieter wechseln in den Songtext-Einstellungen, Button „Aktuelle Zeile“

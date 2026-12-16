@@ -219,6 +219,7 @@ constructor(
         val USE_ANIMATED_LYRICS = booleanPreferencesKey("use_animated_lyrics")
         val ANIMATED_LYRICS_BLUR_ENABLED = booleanPreferencesKey("animated_lyrics_blur_enabled")
         val LYRICS_PROVIDER_OVERRIDES = stringPreferencesKey("lyrics_provider_overrides_v1")
+        val AUTO_WORD_TIMING_ENABLED = booleanPreferencesKey("auto_word_timing_enabled")
         val PLAYER_COVER_BLUR_ENABLED = booleanPreferencesKey("player_cover_blur_enabled")
         val ANIMATED_LYRICS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("animated_lyrics_blur_strength")
 
@@ -1504,6 +1505,15 @@ constructor(
             if (parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()) result[parts[0]] = parts[1]
         }
         return result
+    }
+
+    val autoWordTimingEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.AUTO_WORD_TIMING_ENABLED] ?: true }
+
+    suspend fun setAutoWordTimingEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AUTO_WORD_TIMING_ENABLED] = enabled
+        }
     }
 
     val playerCoverBlurEnabledFlow: Flow<Boolean> = dataStore.data

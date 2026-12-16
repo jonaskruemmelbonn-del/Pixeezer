@@ -48,7 +48,14 @@ class LyricsRepositoryImpl @Inject constructor(
     private val cache = ConcurrentHashMap<String, CacheEntry>()
 
     override suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics? =
-        attempt { fetchFromProvider(song, providerId) }
+        attempt { fetchFromProvider(song, providerId) }?.let { applyAutoWordTiming(it) }
+
+    /** Ergaenzt bei zeilengenauen Texten geschaetzte Wortzeiten, wenn die Option aktiv ist. */
+    private suspend fun applyAutoWordTiming(lyrics: Lyrics): Lyrics {
+        val enabled = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(true)
+        if (!enabled) return lyrics
+        return runCatching { com.lostf1sh.pixelplayeross.utils.AutoWordTiming.enrich(lyrics) }.getOrDefault(lyrics)
+    }
 
     override suspend fun setPreferredProvider(song: Song, providerId: String?) {
         userPreferencesRepository.setLyricsProviderOverride(song.id, providerId)
@@ -67,7 +74,8 @@ class LyricsRepositoryImpl @Inject constructor(
             listOf(com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting(override, true)) +
                 configured.filter { it.id != override }
         } else configured
-        val key = "${song.id}|p=${LyricsProviders.serialize(providers)}"
+        val autoWordTiming = runCatching { userPreferencesRepository.autoWordTimingEnabledFlow.first() }.getOrDefault(true)
+        val key = "${song.id}|p=${LyricsProviders.serialize(providers)}|aw=${if (autoWordTiming) 1 else 0}"
 
         if (!forceRefresh) {
             cache[key]?.let { entry ->
@@ -77,7 +85,7 @@ class LyricsRepositoryImpl @Inject constructor(
             }
         }
 
-        val lyrics = resolveLyrics(song, providers)
+        val lyrics = resolveLyrics(song, providers)?.let { applyAutoWordTiming(it) }
         if (cache.size >= MAX_CACHE_ENTRIES) cache.clear()
         cache[key] = CacheEntry(lyrics, System.currentTimeMillis())
         return lyrics
