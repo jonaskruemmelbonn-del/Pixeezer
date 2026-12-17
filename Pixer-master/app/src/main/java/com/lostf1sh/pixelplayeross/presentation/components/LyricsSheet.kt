@@ -1070,7 +1070,6 @@ fun LyricsSheet(
                     },
                     immersiveLyricsEnabled = immersiveLyricsEnabled,
                     aiProgress = currentSong?.id?.let { aiJobs[it] },
-                    aiMenuState = aiMenuState,
                     currentProviderName = lyrics?.provider?.let {
                         com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(it)
                     },
