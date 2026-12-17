@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.components
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.getValue
 import android.widget.Toast
 import com.lostf1sh.pixelplayeross.data.model.Song
@@ -257,6 +258,7 @@ fun LyricsSheet(
     onOpenProviderPicker: () -> Unit = {},
     onSelectProvider: (String) -> Unit = {},
     onDismissProviderPicker: () -> Unit = {},
+    aiMenuState: com.lostf1sh.pixelplayeross.data.ai.AiMenuState = com.lostf1sh.pixelplayeross.data.ai.AiMenuState.OFF,
     aiJobs: Map<String, com.lostf1sh.pixelplayeross.data.ai.AiJobProgress> = emptyMap(),
     modifier: Modifier = Modifier,
     swipeThreshold: Dp = 100.dp,
@@ -1068,6 +1070,7 @@ fun LyricsSheet(
                     },
                     immersiveLyricsEnabled = immersiveLyricsEnabled,
                     aiProgress = currentSong?.id?.let { aiJobs[it] },
+                    aiMenuState = aiMenuState,
                     currentProviderName = lyrics?.provider?.let {
                         com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(it)
                     },
@@ -1241,6 +1244,14 @@ fun SyncedLyricsList(
             resolveCurrentLineIndex(lines = lines, position = pos)
         }
     }
+    // Zuletzt begonnene Zeile: bleibt auch in Luecken zwischen zwei Zeilen erhalten, damit die Woerter
+    // der gerade gesungenen Zeile weiter gefuellt werden und nichts "einfriert".
+    val lastStartedIndex by remember(lines, lyricsSyncOffset, positionOverrideMs) {
+        derivedStateOf {
+            val pos = positionOverrideMs ?: (smoothPlayback.value + lyricsSyncOffset).coerceAtLeast(0L)
+            lines.indexOfLast { it.time.toLong() <= pos }
+        }
+    }
     var hasAlignedInitialLine by remember(lines) { mutableStateOf(false) }
     var lastAutoScrolledLineIndex by remember(lines) { mutableIntStateOf(-1) }
     // Wird true, sobald der Nutzer selbst in den Lyrics gescrollt hat; dann zeigen wir den Sync-Button.
@@ -1251,6 +1262,7 @@ fun SyncedLyricsList(
         }
     }
     val resyncScope = androidx.compose.runtime.rememberCoroutineScope()
+    val flip = remember { LyricsFlip() }
 
     BoxWithConstraints(modifier = modifier) {
         val metrics = remember(maxHeight, highlightZoneFraction, highlightOffsetDp) {
@@ -1330,6 +1342,25 @@ fun SyncedLyricsList(
                 autoscrollAnimationSpec
             }
 
+            if (useAnimatedLyrics && lineJumpDistance in 1..8) {
+                val distance = runCatching { snapperLayoutInfo.distanceToIndexSnap(scrollTargetIndex) }.getOrNull()
+                if (distance != null && distance != 0) {
+                    // Rest einer noch laufenden Kaskade mitnehmen, damit nichts ruckelt.
+                    val residual = flip.delta * (1f - flipProgress(flip.clock.value, 0))
+                    val consumed = listState.scrollBy(distance.toFloat())
+                    flip.delta = consumed + residual
+                    flip.anchor = scrollTargetIndex
+                    flip.clock.snapTo(0f)
+                    lastAutoScrolledLineIndex = scrollTargetIndex
+                    userDetached = false
+                    flip.clock.animateTo(
+                        FLIP_TOTAL_MS,
+                        androidx.compose.animation.core.tween(FLIP_TOTAL_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing)
+                    )
+                    return@LaunchedEffect
+                }
+            }
+
             animateToSnapIndex(
                 listState = listState,
                 layoutInfo = snapperLayoutInfo,
@@ -1354,6 +1385,15 @@ fun SyncedLyricsList(
                     val nextTime = lines.getOrNull(index + 1)?.time ?: Int.MAX_VALUE
                     val distanceFromCurrent = if (currentLineIndex != -1) abs(currentLineIndex - index) else 100
                     
+                    val flipModifier = if (useAnimatedLyrics) {
+                        Modifier.graphicsLayer {
+                            val clock = flip.clock.value
+                            if (clock < FLIP_TOTAL_MS && flip.delta != 0f) {
+                                translationY = flip.delta * (1f - flipProgress(clock, abs(index - flip.anchor)))
+                            }
+                        }
+                    } else Modifier
+
                     val parallaxModifier = if (useAnimatedLyrics) {
                         Modifier.graphicsLayer {
                             val currentLayoutInfo = listState.layoutInfo
@@ -1372,7 +1412,7 @@ fun SyncedLyricsList(
                     if (line.line.isNotBlank()) {
                         // Nur die aktuelle Zeile bekommt die pro Bild geglaettete Position. Alle anderen
                         // bekommen -1 (= nicht aktiv) und muessen deshalb nicht dauernd neu gezeichnet werden.
-                        val rowPosition = if (currentLineIndex >= 0 && index in (currentLineIndex - 2)..(currentLineIndex + 1)) {
+                        val rowPosition = if (lastStartedIndex >= 0 && index in (lastStartedIndex - 2)..(lastStartedIndex + 1)) {
                             positionOverrideMs
                                 ?: (smoothPlayback.value + lyricsSyncOffset).coerceAtLeast(0L)
                         } else {
@@ -1392,7 +1432,8 @@ fun SyncedLyricsList(
                             showRomanization = showRomanization,
                             accentColor = accentColor,
                             style = textStyle,
-                            modifier = parallaxModifier
+                            modifier = flipModifier
+                                .then(parallaxModifier)
                                 .fillMaxWidth()
                                 .testTag("synced_line_${line.time}"),
                             onClick = { onLineClick(line) }
@@ -2063,6 +2104,28 @@ internal suspend fun snapToSnapIndex(
     listState.scroll {
         scrollBy(distance.toFloat())
     }
+}
+
+/**
+ * Bewegung beim Zeilenwechsel (Kaskade): Die Liste springt sofort an die neue Position, und jede Zeile
+ * gleitet dann von ihrer alten Stelle dorthin. Naechste Zeilen starten zuerst, entferntere kurz danach.
+ */
+@androidx.compose.runtime.Stable
+internal class LyricsFlip {
+    var delta by androidx.compose.runtime.mutableFloatStateOf(0f)
+    var anchor by androidx.compose.runtime.mutableIntStateOf(0)
+    val clock = androidx.compose.animation.core.Animatable(FLIP_TOTAL_MS)
+}
+
+internal const val FLIP_MS = 720f
+internal const val FLIP_STAGGER_MS = 22f
+internal const val FLIP_STAGGER_MAX_MS = 200f
+internal const val FLIP_TOTAL_MS = FLIP_MS + FLIP_STAGGER_MAX_MS
+internal val FlipEasing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+internal fun flipProgress(clockMs: Float, distance: Int): Float {
+    val delay = (distance * FLIP_STAGGER_MS).coerceAtMost(FLIP_STAGGER_MAX_MS)
+    return FlipEasing.transform(((clockMs - delay) / FLIP_MS).coerceIn(0f, 1f))
 }
 
 internal fun resolveCurrentLineIndex(

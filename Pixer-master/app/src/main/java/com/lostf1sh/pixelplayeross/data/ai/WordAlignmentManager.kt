@@ -56,6 +56,8 @@ data class AiModelStatus(
     val error: String? = null
 )
 
+enum class AiMenuState { OFF, NO_MODEL, READY }
+
 /** Fortschritt der KI-Berechnung fuer einen Song. */
 data class AiJobProgress(
     val songId: String,
@@ -109,6 +111,21 @@ class WordAlignmentManager @Inject constructor(
     private fun clearProgress(songId: String) {
         jobStart.remove(songId)
         _jobs.update { it - songId }
+    }
+
+    /** Zustand fuer die Anzeige im Songtext-Menue: aus, Modell fehlt oder bereit. */
+    val menuState: kotlinx.coroutines.flow.Flow<AiMenuState> = kotlinx.coroutines.flow.combine(
+        userPreferencesRepository.aiWordAlignmentEnabledFlow,
+        userPreferencesRepository.lyricsProvidersFlow,
+        _modelStatus
+    ) { switchOn, providers, model ->
+        val aiIndex = providers.indexOfFirst { it.id == com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.AI_ALIGN && it.enabled }
+        val providerOn = aiIndex >= 0 && aiIndex < providers.size - 1
+        when {
+            !switchOn && !providerOn -> AiMenuState.OFF
+            !model.installed -> AiMenuState.NO_MODEL
+            else -> AiMenuState.READY
+        }
     }
 
     private val _inspecting = MutableStateFlow(false)
@@ -841,8 +858,8 @@ class WordAlignmentManager @Inject constructor(
         private const val POST_MS = 250
         private const val RETRY_PRE_MS = 1_500
         private const val RETRY_POST_MS = 1_500
-        private const val MIN_SCORE = -6f
-        private const val MIN_SCORE_GLOBAL = -4.5f
+        private const val MIN_SCORE = -3f
+        private const val MIN_SCORE_GLOBAL = -3.5f
         private const val MAX_GLOBAL_CELLS = 90_000_000L
         private const val MAX_CACHE_FILES = 300
         private const val MAX_QUEUE = 4

@@ -7,3 +7,5 @@
 • Songtext-Menü zeigt den KI-Fortschritt (Prozent, Balken, Restzeit)
 • KI-Wortzeiten ausgebaut: überspringt Instrumentalteile, zweiter Versuch für schwierige Zeilen, bessere Aussprache-Zuordnung für Deutsch, Zeitversatz-Regler, Texte ohne Zeiten werden per KI synchronisiert, Vorberechnung für 3 Songs
 • Optional: KI-Wortzeiten der Favoriten im Hintergrund vorrechnen (nur beim Laden im WLAN)
+• Fix: Lyrics-Zeile bleibt auch in Lücken aktiv (kein Einfrieren der Wortfüllung); KI-Status immer im Songtext-Menü sichtbar
+• Songtext-Bewegung überarbeitet: beim Zeilenwechsel gleiten die Zeilen nacheinander (Kaskade) an ihren Platz; KI-Ausrichtung nimmt nur noch gut erkannte Zeilen
