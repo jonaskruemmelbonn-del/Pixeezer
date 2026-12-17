@@ -15,4 +15,8 @@
     <string name="setcat_player_cover_blur_title">Arrière-plan flou de la pochette</string>
     <string name="setcat_player_cover_blur_subtitle">Pochette floutée en douceur derrière le lecteur plein écran</string>
     <string name="lyrics_provider_desc_ai">Ajoute le minutage des mots aux paroles par ligne des fournisseurs situés plus bas (nécessite le modèle IA)</string>
+    <string name="lyrics_provider_desc_lyricsplus">Paroles synchronisées mot à mot de lyricsplus.binimum.org (souvent par syllabe)</string>
+    <string name="lyrics_provider_desc_amll">Paroles communautaires mot à mot de la base AMLL (petit catalogue)</string>
+    <string name="lyrics_provider_desc_lrcred">Grande base de paroles lrc.red, entrées au mot près privilégiées</string>
+    <string name="lyrics_provider_desc_unison">Base de paroles communautaire Unison</string>
 </resources>

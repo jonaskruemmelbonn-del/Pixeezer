@@ -8,9 +8,13 @@ object LyricsProviderId {
     const val KUGOU = "KUGOU"
     const val QQMUSIC = "QQMUSIC"
     const val SIMPMUSIC = "SIMPMUSIC"
+    const val LYRICSPLUS = "LYRICSPLUS"
+    const val AMLL = "AMLL"
+    const val LRCRED = "LRCRED"
+    const val UNISON = "UNISON"
     /** Kein Textanbieter: nimmt zeilengenauen Text und berechnet die Wortzeiten per KI auf dem Geraet. */
     const val AI_ALIGN = "AI_ALIGN"
-    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE, KUGOU, QQMUSIC, SIMPMUSIC, AI_ALIGN)
+    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE, KUGOU, QQMUSIC, SIMPMUSIC, LYRICSPLUS, AMLL, LRCRED, UNISON, AI_ALIGN)
 }
 
 data class LyricsProviderSetting(val id: String, val enabled: Boolean)
@@ -28,6 +32,10 @@ object LyricsProviders {
         }.distinctBy { it.id }
         val missing = LyricsProviderId.ALL.filter { id -> parsed.none { it.id == id } }
             .map { LyricsProviderSetting(it, true) }
+        // Neue Anbieter vor "KI-Wortzeiten" einsortieren, solange die KI ganz unten steht.
+        if (parsed.lastOrNull()?.id == LyricsProviderId.AI_ALIGN) {
+            return parsed.dropLast(1) + missing.filter { it.id != LyricsProviderId.AI_ALIGN } + parsed.last()
+        }
         return parsed + missing
     }
 
@@ -42,6 +50,10 @@ object LyricsProviders {
         LyricsProviderId.QQMUSIC -> "QQ Music"
         LyricsProviderId.SIMPMUSIC -> "SimpMusic"
         LyricsProviderId.AI_ALIGN -> "KI-Wortzeiten"
+        LyricsProviderId.LYRICSPLUS -> "LyricsPlus"
+        LyricsProviderId.AMLL -> "AMLL"
+        LyricsProviderId.LRCRED -> "LrcRed"
+        LyricsProviderId.UNISON -> "Unison"
         else -> "Deezer"
     }
 
@@ -52,6 +64,10 @@ object LyricsProviders {
         LyricsProviderId.KUGOU -> "https://www.kugou.com"
         LyricsProviderId.QQMUSIC -> "https://y.qq.com"
         LyricsProviderId.SIMPMUSIC -> "https://www.simpmusic.org"
+        LyricsProviderId.LYRICSPLUS -> "https://lyricsplus.binimum.org"
+        LyricsProviderId.AMLL -> "https://amll.dev"
+        LyricsProviderId.LRCRED -> "https://lrc.red"
+        LyricsProviderId.UNISON -> "https://unison.boidu.dev"
         LyricsProviderId.AI_ALIGN -> "https://huggingface.co/facebook/wav2vec2-base-960h"
         else -> "https://deezer.com"
     }

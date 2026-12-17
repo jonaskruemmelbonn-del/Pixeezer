@@ -15,4 +15,8 @@
     <string name="setcat_player_cover_blur_title">Blurred cover background</string>
     <string name="setcat_player_cover_blur_subtitle">Soft, blurred album art behind the full-screen player</string>
     <string name="lyrics_provider_desc_ai">Adds word timings to line-synced lyrics from providers listed below it (needs the Word AI model)</string>
+    <string name="lyrics_provider_desc_lyricsplus">Word-synced lyrics from lyricsplus.binimum.org (often syllable timing)</string>
+    <string name="lyrics_provider_desc_amll">Community word-synced lyrics from the AMLL database (small catalogue)</string>
+    <string name="lyrics_provider_desc_lrcred">Large lyrics database lrc.red, word-timed entries preferred</string>
+    <string name="lyrics_provider_desc_unison">Community lyrics database Unison</string>
 </resources>

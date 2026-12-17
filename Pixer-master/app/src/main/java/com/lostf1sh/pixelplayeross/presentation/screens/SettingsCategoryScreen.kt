@@ -808,6 +808,10 @@ fun SettingsCategoryScreen(
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.QQMUSIC -> R.string.lyrics_provider_desc_qqmusic
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.SIMPMUSIC -> R.string.lyrics_provider_desc_simpmusic
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.AI_ALIGN -> R.string.lyrics_provider_desc_ai
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.LYRICSPLUS -> R.string.lyrics_provider_desc_lyricsplus
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.AMLL -> R.string.lyrics_provider_desc_amll
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.LRCRED -> R.string.lyrics_provider_desc_lrcred
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.UNISON -> R.string.lyrics_provider_desc_unison
                                                             else -> R.string.lyrics_provider_desc_deezer
                                                         }
                                                     ),

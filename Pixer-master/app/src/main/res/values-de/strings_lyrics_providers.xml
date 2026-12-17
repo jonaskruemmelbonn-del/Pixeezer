@@ -15,4 +15,8 @@
     <string name="setcat_player_cover_blur_title">Unscharfer Cover-Hintergrund</string>
     <string name="setcat_player_cover_blur_subtitle">Weich verwischtes Albumcover hinter dem Vollbild-Player</string>
     <string name="lyrics_provider_desc_ai">Ergänzt Wortzeiten bei zeilengenauen Texten der Anbieter weiter unten in der Liste (braucht das Wort-KI-Modell)</string>
+    <string name="lyrics_provider_desc_lyricsplus">Wortgenaue Songtexte von lyricsplus.binimum.org (oft mit Silbenzeiten)</string>
+    <string name="lyrics_provider_desc_amll">Wortgenaue Community-Texte der AMLL-Datenbank (kleiner Katalog)</string>
+    <string name="lyrics_provider_desc_lrcred">Große Songtext-Datenbank lrc.red, wortgenaue Einträge werden bevorzugt</string>
+    <string name="lyrics_provider_desc_unison">Community-Songtextdatenbank Unison</string>
 </resources>

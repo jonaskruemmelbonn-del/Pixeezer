@@ -39,6 +39,10 @@ class LyricsRepositoryImpl @Inject constructor(
     private val kuGouClient: KuGouLyricsClient,
     private val qqMusicClient: QqMusicLyricsClient,
     private val simpMusicClient: SimpMusicLyricsClient,
+    private val lyricsPlusClient: com.lostf1sh.pixelplayeross.data.network.lyrics.LyricsPlusClient,
+    private val amllClient: com.lostf1sh.pixelplayeross.data.network.lyrics.AmllLyricsClient,
+    private val lrcRedClient: com.lostf1sh.pixelplayeross.data.network.lyrics.LrcRedLyricsClient,
+    private val unisonClient: com.lostf1sh.pixelplayeross.data.network.lyrics.UnisonLyricsClient,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val wordAlignmentManager: com.lostf1sh.pixelplayeross.data.ai.WordAlignmentManager
 ) : LyricsRepository {
@@ -171,7 +175,25 @@ class LyricsRepositoryImpl @Inject constructor(
         LyricsProviderId.KUGOU -> fetchLrcProvider(song, id) { t, a, d -> kuGouClient.fetchLrc(t, a, d) }
         LyricsProviderId.QQMUSIC -> fetchLrcProvider(song, id) { t, a, d -> qqMusicClient.fetchLrc(t, a, d) }
         LyricsProviderId.SIMPMUSIC -> fetchLrcProvider(song, id) { t, a, d -> simpMusicClient.fetchLrc(t, a, d) }
+        LyricsProviderId.LYRICSPLUS -> fetchStructured(song, id) { t, a, album, d -> lyricsPlusClient.fetch(t, a, album, d) }
+        LyricsProviderId.AMLL -> fetchStructured(song, id) { t, a, _, d -> amllClient.fetch(t, a, d) }
+        LyricsProviderId.LRCRED -> fetchStructured(song, id) { t, a, album, d -> lrcRedClient.fetch(t, a, album, d) }
+        LyricsProviderId.UNISON -> fetchStructured(song, id) { t, a, album, d -> unisonClient.fetch(t, a, album, d) }
         else -> null
+    }
+
+    /** Fuer Anbieter, die schon fertige Lyrics (mit oder ohne Wortzeiten) liefern. */
+    private suspend fun fetchStructured(
+        song: Song,
+        providerId: String,
+        fetch: suspend (title: String, artist: String, album: String?, durationSec: Int) -> Lyrics?
+    ): Lyrics? {
+        val title = cleanTitle(song.title).ifBlank { song.title.trim() }
+        if (title.isBlank()) return null
+        val result = attempt { fetch(title, primaryArtist(song), song.album.takeIf { it.isNotBlank() }, (song.duration / 1000L).toInt()) }
+            ?: return null
+        if (result.synced.isNullOrEmpty() || !result.fitsDuration(song.duration)) return null
+        return result.copy(areFromRemote = true, provider = providerId)
     }
 
     // ---- Better Lyrics (word-synced) ----------------------------------------------------------
