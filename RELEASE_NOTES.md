@@ -11,3 +11,4 @@
 • Songtext-Bewegung überarbeitet: beim Zeilenwechsel gleiten die Zeilen nacheinander (Kaskade) an ihren Platz; KI-Ausrichtung nimmt nur noch gut erkannte Zeilen
 • Neue Songtext-Anbieter: LyricsPlus, AMLL, LrcRed, Unison (mit Wort-Zeiten wo verfügbar)
 - Neuer Textanbieter **Paxsenix** (Apple-Music-Texte, oft wortgenau), wie in Flow.
+- Wort-Effekte wie in Flow: das gesungene Wort hebt sich federnd an, lange gehaltene Woerter schwellen an und leuchten.

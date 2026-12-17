@@ -1767,7 +1767,8 @@ fun LyricLineRow(
                                     style = style,
                                     highlightedColor = accentColor,
                                     unhighlightedColor = unhighlightedColor,
-                                    sweepProgress = sweep
+                                    sweepProgress = sweep,
+                                    durationMs = (wordEndTimes[wordIndex] - word.time.toLong()).coerceAtLeast(0L)
                                 )
                             }
                         }
@@ -1798,6 +1799,8 @@ fun LyricLineRow(
     }
 }
 
+private const val HELD_NOTE_MIN_MS = 900L
+
 @Composable
 fun LyricWordSpan(
     word: SyncedWord,
@@ -1807,7 +1810,8 @@ fun LyricWordSpan(
     highlightedColor: Color,
     unhighlightedColor: Color,
     modifier: Modifier = Modifier,
-    sweepProgress: Float? = null
+    sweepProgress: Float? = null,
+    durationMs: Long = 0L
 ) {
     // Keine federnden Wort-Animationen mehr: die Fuellung (Sweep) uebernimmt die Bewegung, ein zusaetzliches
     // Aufploppen pro Wort wirkte unruhig und verschob die Nachbarwoerter.
@@ -1816,7 +1820,22 @@ fun LyricWordSpan(
         animationSpec = tween(durationMillis = 180),
         label = "wordColor"
     )
-    val scale = 1f
+    // Wort-Effekte (nur mit animierten Lyrics): das gerade gesungene Wort hebt sich federnd an, lange gehaltene
+    // Woerter schwellen leicht an und leuchten. graphicsLayer aendert das Layout nicht, Nachbarwoerter bleiben stehen.
+    val isSinging = useAnimatedLyrics && sweepProgress != null && sweepProgress > 0f && sweepProgress < 1f
+    val isHeld = durationMs >= HELD_NOTE_MIN_MS && word.word.trim().length >= 2
+    val liftDp by animateFloatAsState(
+        targetValue = if (isSinging) 1f else 0f,
+        animationSpec = if (isSinging) spring(dampingRatio = 0.5f, stiffness = 420f) else spring(dampingRatio = 0.8f, stiffness = 140f),
+        label = "wordLift"
+    )
+    val heldAmount by animateFloatAsState(
+        targetValue = if (isSinging && isHeld) 1f else 0f,
+        animationSpec = tween(durationMillis = if (isSinging) 420 else 520),
+        label = "wordHeld"
+    )
+    val liftPx = with(LocalDensity.current) { 3.dp.toPx() }
+    val scale = 1f + 0.09f * heldAmount
     val alpha = 1f
 
     Box(
@@ -1847,12 +1866,19 @@ fun LyricWordSpan(
         }
         Text(
             text = word.word,
-            style = if (sweepBrush != null) style.copy(brush = sweepBrush) else style,
+            style = (if (sweepBrush != null) style.copy(brush = sweepBrush) else style).let {
+                if (heldAmount > 0.02f) it.copy(shadow = androidx.compose.ui.graphics.Shadow(
+                    color = highlightedColor.copy(alpha = 0.65f * heldAmount),
+                    offset = Offset.Zero,
+                    blurRadius = 28f * heldAmount
+                )) else it
+            },
             color = if (sweepBrush != null) Color.Unspecified else color,
             fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Normal,
             modifier = Modifier.graphicsLayer {
                 scaleX = scale
                 scaleY = scale
+                translationY = -liftPx * liftDp
                 this.alpha = alpha
             }
         )
