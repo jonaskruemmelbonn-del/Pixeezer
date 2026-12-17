@@ -11,4 +11,15 @@
     <string name="setcat_ai_model_inspect">Modell prüfen</string>
     <string name="setcat_ai_model_inspecting">Prüfe …</string>
     <string name="setcat_ai_activity">Gerade aktiv: %1$s</string>
+    <string name="lyrics_ai_progress_title">KI-Wortzeiten</string>
+    <string name="lyrics_ai_progress_queued">In der Warteschlange</string>
+    <string name="lyrics_ai_progress_running">%1$d %% · %2$s</string>
+    <string name="lyrics_ai_eta_seconds">noch ca. %1$d s</string>
+    <string name="lyrics_ai_eta_minutes">noch ca. %1$d min</string>
+    <string name="lyrics_ai_eta_unknown">Zeit wird geschätzt …</string>
+    <string name="setcat_ai_offset_title">Zeitversatz der KI-Zeiten</string>
+    <string name="setcat_ai_offset_value">%1$d ms</string>
+    <string name="setcat_ai_offset_hint">Verschiebt alle KI-Wortzeiten (negativ = früher). Hat ein Song nur Text ohne Zeiten, erstellt die KI die Zeiten daraus.</string>
+    <string name="setcat_ai_precompute_title">Favoriten vorrechnen</string>
+    <string name="setcat_ai_precompute_subtitle">Berechnet die KI-Wortzeiten deiner Favoriten im Hintergrund, nur beim Laden im WLAN.</string>
 </resources>

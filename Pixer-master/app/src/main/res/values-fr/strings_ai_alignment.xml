@@ -11,4 +11,15 @@
     <string name="setcat_ai_model_inspect">Vérifier le modèle</string>
     <string name="setcat_ai_model_inspecting">Vérification …</string>
     <string name="setcat_ai_activity">En cours : %1$s</string>
+    <string name="lyrics_ai_progress_title">Minutage des mots par IA</string>
+    <string name="lyrics_ai_progress_queued">En file d’attente</string>
+    <string name="lyrics_ai_progress_running">%1$d %% · %2$s</string>
+    <string name="lyrics_ai_eta_seconds">environ %1$d s restantes</string>
+    <string name="lyrics_ai_eta_minutes">environ %1$d min restantes</string>
+    <string name="lyrics_ai_eta_unknown">Estimation du temps …</string>
+    <string name="setcat_ai_offset_title">Décalage du minutage IA</string>
+    <string name="setcat_ai_offset_value">%1$d ms</string>
+    <string name="setcat_ai_offset_hint">Décale tous les minutages IA (négatif = plus tôt). Sans paroles synchronisées, l’IA les crée à partir du texte.</string>
+    <string name="setcat_ai_precompute_title">Précalculer les favoris</string>
+    <string name="setcat_ai_precompute_subtitle">Calcule en arrière-plan le minutage IA de vos favoris, uniquement en charge et en Wi-Fi.</string>
 </resources>

@@ -86,6 +86,7 @@ fun LyricsMoreBottomSheet(
     onShowRomanizationChange: (Boolean) -> Unit,
     immersiveLyricsEnabled: Boolean,
     currentProviderName: String? = null,
+    aiProgress: com.lostf1sh.pixelplayeross.data.ai.AiJobProgress? = null,
     onChangeProvider: () -> Unit = {},
     // BottomToggleRow params
     isShuffleEnabled: Boolean,
@@ -171,6 +172,50 @@ fun LyricsMoreBottomSheet(
                         leadingIconColor = contentColor
                     )
                 )
+            }
+
+            // KI-Fortschritt fuer diesen Song
+            if (aiProgress != null) {
+                val animatedFraction by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = aiProgress.fraction,
+                    animationSpec = androidx.compose.animation.core.tween(600),
+                    label = "aiProgress"
+                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(itemBackgroundColor)
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.lyrics_ai_progress_title),
+                        color = accentColor,
+                        style = MaterialTheme.typography.bodyLargeEmphasized
+                    )
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { if (aiProgress.queued) 0f else animatedFraction },
+                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                        color = accentColor,
+                        trackColor = contentColor.copy(alpha = 0.15f)
+                    )
+                    val etaText = when {
+                        aiProgress.queued -> stringResource(R.string.lyrics_ai_progress_queued)
+                        aiProgress.etaSeconds == null -> stringResource(R.string.lyrics_ai_eta_unknown)
+                        aiProgress.etaSeconds >= 90 -> stringResource(R.string.lyrics_ai_eta_minutes, (aiProgress.etaSeconds + 30) / 60)
+                        else -> stringResource(R.string.lyrics_ai_eta_seconds, aiProgress.etaSeconds)
+                    }
+                    Text(
+                        text = if (aiProgress.queued) etaText else stringResource(
+                            R.string.lyrics_ai_progress_running,
+                            (aiProgress.fraction * 100).toInt(),
+                            etaText
+                        ),
+                        color = contentColor.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
 
             // Appearance Group

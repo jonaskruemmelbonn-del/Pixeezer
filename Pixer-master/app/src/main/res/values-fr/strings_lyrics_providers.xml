@@ -14,4 +14,5 @@
     <string name="setcat_player_look_section">Aspect du lecteur</string>
     <string name="setcat_player_cover_blur_title">Arrière-plan flou de la pochette</string>
     <string name="setcat_player_cover_blur_subtitle">Pochette floutée en douceur derrière le lecteur plein écran</string>
+    <string name="lyrics_provider_desc_ai">Ajoute le minutage des mots aux paroles par ligne des fournisseurs situés plus bas (nécessite le modèle IA)</string>
 </resources>

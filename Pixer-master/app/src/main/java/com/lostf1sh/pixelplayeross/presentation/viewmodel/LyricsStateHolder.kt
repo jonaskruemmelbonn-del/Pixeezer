@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,6 +54,7 @@ class LyricsStateHolder @Inject constructor(
     private var scope: CoroutineScope? = null
     private var loadingJob: Job? = null
     private var loadCallback: LyricsLoadCallback? = null
+    val aiJobs: StateFlow<Map<String, com.lostf1sh.pixelplayeross.data.ai.AiJobProgress>> get() = wordAlignmentManager.jobs
     private var lastLoadedSong: Song? = null
     private var lastSourcePreference: LyricsSourcePreference? = null
 
@@ -145,6 +147,31 @@ class LyricsStateHolder @Inject constructor(
                 lyrics
             }
             loadCallback?.onLyricsLoaded(song.id, enhanced)
+        }
+    }
+
+    /**
+     * Laedt die Texte der naechsten Songs in der Warteschlange vor. Dadurch startet die KI-Berechnung
+     * der Wortzeiten schon waehrend der aktuelle Song laeuft.
+     */
+    fun prefetchForUpcoming(songs: List<Song>, sourcePreference: LyricsSourcePreference) {
+        if (songs.isEmpty()) return
+        scope?.launch {
+            val switchOn = runCatching { userPreferencesRepository.aiWordAlignmentEnabledFlow.first() }.getOrDefault(false)
+            val providers = runCatching { userPreferencesRepository.lyricsProvidersFlow.first() }.getOrDefault(emptyList())
+            val aiIndex = providers.indexOfFirst { it.id == com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.AI_ALIGN && it.enabled }
+            val providerOn = aiIndex >= 0 && aiIndex < providers.size - 1
+            if (!switchOn && !providerOn) return@launch
+            if (!wordAlignmentManager.modelStatus.value.installed) return@launch
+            for (upcoming in songs) {
+                try {
+                    withContext(Dispatchers.IO) { musicRepository.getLyrics(song = upcoming, sourcePreference = sourcePreference) }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    // Vorladen ist nur eine Optimierung.
+                }
+            }
         }
     }
 

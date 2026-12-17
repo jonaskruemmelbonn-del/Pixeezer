@@ -257,6 +257,7 @@ fun LyricsSheet(
     onOpenProviderPicker: () -> Unit = {},
     onSelectProvider: (String) -> Unit = {},
     onDismissProviderPicker: () -> Unit = {},
+    aiJobs: Map<String, com.lostf1sh.pixelplayeross.data.ai.AiJobProgress> = emptyMap(),
     modifier: Modifier = Modifier,
     swipeThreshold: Dp = 100.dp,
     highlightZoneFraction: Float = 0.08f,
@@ -1066,6 +1067,7 @@ fun LyricsSheet(
                         }
                     },
                     immersiveLyricsEnabled = immersiveLyricsEnabled,
+                    aiProgress = currentSong?.id?.let { aiJobs[it] },
                     currentProviderName = lyrics?.provider?.let {
                         com.lostf1sh.pixelplayeross.data.model.LyricsProviders.displayName(it)
                     },
@@ -1370,7 +1372,7 @@ fun SyncedLyricsList(
                     if (line.line.isNotBlank()) {
                         // Nur die aktuelle Zeile bekommt die pro Bild geglaettete Position. Alle anderen
                         // bekommen -1 (= nicht aktiv) und muessen deshalb nicht dauernd neu gezeichnet werden.
-                        val rowPosition = if (index == currentLineIndex) {
+                        val rowPosition = if (currentLineIndex >= 0 && index in (currentLineIndex - 2)..(currentLineIndex + 1)) {
                             positionOverrideMs
                                 ?: (smoothPlayback.value + lyricsSyncOffset).coerceAtLeast(0L)
                         } else {

@@ -909,6 +909,23 @@ class PlayerViewModel @Inject constructor(
         listeningStatsTracker.initialize(viewModelScope)
         dailyMixStateHolder.initialize(viewModelScope)
         lyricsStateHolder.initialize(viewModelScope, lyricsLoadCallback, playbackStateHolder.stablePlayerState)
+        // KI-Wortzeiten: Texte der naechsten Songs vorladen, solange der aktuelle laeuft.
+        viewModelScope.launch {
+            playbackStateHolder.stablePlayerState
+                .map { it.currentSong?.id }
+                .distinctUntilChanged()
+                .collectLatest { currentId ->
+                    if (currentId == null) return@collectLatest
+                    kotlinx.coroutines.delay(4_000L)
+                    val queue = _playerUiState.value.currentPlaybackQueue
+                    val index = queue.indexOfFirst { it.id == currentId }
+                    if (index < 0) return@collectLatest
+                    lyricsStateHolder.prefetchForUpcoming(
+                        queue.drop(index + 1).take(3),
+                        lyricsSourcePreference.value
+                    )
+                }
+        }
         playbackStateHolder.initialize(coroutineScope = viewModelScope)
         themeStateHolder.initialize(viewModelScope)
 
@@ -5153,6 +5170,9 @@ class PlayerViewModel @Inject constructor(
         val currentSong = stablePlayerState.value.currentSong ?: return
         lyricsStateHolder.acceptLyricsSearchResult(result, currentSong)
     }
+
+    val lyricsAiJobs: StateFlow<Map<String, com.lostf1sh.pixelplayeross.data.ai.AiJobProgress>>
+        get() = lyricsStateHolder.aiJobs
 
     val lyricsProviderPicker: StateFlow<com.lostf1sh.pixelplayeross.data.model.ProviderPickerState> =
         lyricsStateHolder.providerPicker

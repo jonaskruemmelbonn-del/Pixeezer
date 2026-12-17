@@ -56,6 +56,14 @@ data class AiModelStatus(
     val error: String? = null
 )
 
+/** Fortschritt der KI-Berechnung fuer einen Song. */
+data class AiJobProgress(
+    val songId: String,
+    val fraction: Float = 0f,
+    val queued: Boolean = true,
+    val etaSeconds: Int? = null
+)
+
 /** Zeiten der Woerter einer Zeile (aus der KI-Ausrichtung). */
 class AlignedLine(val index: Int, val times: IntArray, val endTime: Int)
 
@@ -85,6 +93,23 @@ class WordAlignmentManager @Inject constructor(
 
     private val _report = MutableStateFlow("")
     val report: StateFlow<String> = _report.asStateFlow()
+
+    private val _jobs = MutableStateFlow<Map<String, AiJobProgress>>(emptyMap())
+    val jobs: StateFlow<Map<String, AiJobProgress>> = _jobs.asStateFlow()
+    private val jobStart = ConcurrentHashMap<String, Long>()
+
+    private fun setProgress(songId: String, fraction: Float) {
+        val f = fraction.coerceIn(0f, 1f)
+        val start = jobStart[songId] ?: System.currentTimeMillis().also { jobStart[songId] = it }
+        val elapsed = (System.currentTimeMillis() - start) / 1000f
+        val eta = if (f >= 0.04f) ((elapsed * (1f - f)) / f).toInt() + 1 else null
+        _jobs.update { it + (songId to AiJobProgress(songId, f, queued = false, etaSeconds = eta)) }
+    }
+
+    private fun clearProgress(songId: String) {
+        jobStart.remove(songId)
+        _jobs.update { it - songId }
+    }
 
     private val _inspecting = MutableStateFlow(false)
     val inspecting: StateFlow<Boolean> = _inspecting.asStateFlow()
@@ -134,6 +159,9 @@ class WordAlignmentManager @Inject constructor(
             }
         }
     }
+
+    /** Anzahl laufender und wartender Berechnungen. */
+    fun busyCount(): Int = inFlight.size
 
     /** Laedt die Lyrics des aktuellen Songs neu (z. B. nach dem Einschalten). */
     fun requestRefresh() {
@@ -216,7 +244,7 @@ class WordAlignmentManager @Inject constructor(
 
     private fun createSession(env: OrtEnvironment): OrtSession {
         val opts = OrtSession.SessionOptions()
-        opts.setIntraOpNumThreads(min(4, Runtime.getRuntime().availableProcessors().coerceAtLeast(1)))
+        opts.setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(2, 6))
         return env.createSession(modelFile.path, opts)
     }
 
@@ -225,28 +253,57 @@ class WordAlignmentManager @Inject constructor(
     /**
      * Setzt vorhandene KI-Wortzeiten ein. Fehlen sie und ist die Funktion samt Modell bereit,
      * wird die Berechnung im Hintergrund gestartet (mit [enqueue]).
+     * Texte ohne Zeiten (nur Klartext) bekommen bei aktivem Schalter komplette Zeilen- und Wortzeiten.
      */
-    suspend fun enhance(song: Song, lyrics: Lyrics, enqueue: Boolean): Lyrics {
+    suspend fun enhance(song: Song, lyrics: Lyrics, enqueue: Boolean, force: Boolean = false): Lyrics {
+        val enabled = runCatching { userPreferencesRepository.aiWordAlignmentEnabledFlow.first() }.getOrDefault(false)
+        val offset = runCatching { userPreferencesRepository.aiTimingOffsetMsFlow.first() }.getOrDefault(0)
         val lines = lyrics.synced
-        if (lines.isNullOrEmpty()) return lyrics
+        if (lines.isNullOrEmpty()) return enhancePlain(song, lyrics, enqueue, enabled, offset)
         // Anbieter mit echten Wortzeiten (ohne geschaetztes Ende) bleiben unveraendert.
         if (lines.any { !it.words.isNullOrEmpty() && it.wordsEndTime == null }) return lyrics
-        val enabled = runCatching { userPreferencesRepository.aiWordAlignmentEnabledFlow.first() }.getOrDefault(false)
-        if (!enabled) return lyrics
+        if (!enabled && !force) return lyrics
 
         val file = cacheFile(song, lines)
         if (file.exists()) {
-            readCache(file)?.let { return applyAligned(lyrics, it) }
+            readCache(file)?.let { return applyAligned(lyrics, it, offset) }
         }
-        if (enqueue && modelStatus.value.installed) enqueueJob(song, lines, file)
+        if (enqueue && modelStatus.value.installed) {
+            val entries = lines.mapIndexedNotNull { i, line ->
+                if (line.line.none { it.isLetter() }) null
+                else Entry(i, line.line, line.time, lines.getOrNull(i + 1)?.time)
+            }
+            enqueueJob(song, entries, global = false, file = file)
+        }
+        return lyrics
+    }
+
+    private fun enhancePlain(song: Song, lyrics: Lyrics, enqueue: Boolean, enabled: Boolean, offset: Int): Lyrics {
+        val plain = lyrics.plain ?: return lyrics
+        if (!enabled) return lyrics
+        val entries = plain.mapIndexedNotNull { i, text ->
+            if (text.none { it.isLetter() }) null else Entry(i, text, null, null)
+        }
+        if (entries.size < 4) return lyrics
+        val file = plainCacheFile(song, plain)
+        if (file.exists()) {
+            readCache(file)?.let { return applyPlain(lyrics, plain, it, offset) }
+        }
+        if (enqueue && modelStatus.value.installed) enqueueJob(song, entries, global = true, file = file)
         return lyrics
     }
 
     private fun cacheFile(song: Song, lines: List<SyncedLine>): File {
         val hash = lines.joinToString("\n") { "${it.time}|${it.line}" }.hashCode().toUInt().toString(16)
-        val safeId = song.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
-        return File(timingDir, "${safeId}_$hash.json")
+        return File(timingDir, "${safeId(song)}_$hash.json")
     }
+
+    private fun plainCacheFile(song: Song, plain: List<String>): File {
+        val hash = plain.joinToString("\n").hashCode().toUInt().toString(16)
+        return File(timingDir, "p_${safeId(song)}_$hash.json")
+    }
+
+    private fun safeId(song: Song) = song.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
 
     private fun readCache(file: File): List<AlignedLine>? = runCatching {
         val root = JSONObject(file.readText())
@@ -264,13 +321,13 @@ class WordAlignmentManager @Inject constructor(
         aligned.forEach { line ->
             arr.put(JSONObject().put("i", line.index).put("t", JSONArray(line.times.toList())).put("e", line.endTime))
         }
-        file.writeText(JSONObject().put("v", 1).put("lines", arr).toString())
+        file.writeText(JSONObject().put("v", 2).put("lines", arr).toString())
         timingDir.listFiles()?.sortedBy { it.lastModified() }?.let { files ->
             if (files.size > MAX_CACHE_FILES) files.take(files.size - MAX_CACHE_FILES).forEach { it.delete() }
         }
     }
 
-    private fun applyAligned(lyrics: Lyrics, aligned: List<AlignedLine>): Lyrics {
+    private fun applyAligned(lyrics: Lyrics, aligned: List<AlignedLine>, offset: Int): Lyrics {
         val lines = lyrics.synced ?: return lyrics
         val byIndex = aligned.associateBy { it.index }
         val newLines = lines.mapIndexed { index, line ->
@@ -278,24 +335,53 @@ class WordAlignmentManager @Inject constructor(
             val tokens = tokensOf(line.line)
             if (tokens.size != a.times.size) return@mapIndexed line
             line.copy(
-                words = tokens.mapIndexed { i, token -> SyncedWord(time = a.times[i], word = token, startsNewWord = true) },
-                wordsEndTime = a.endTime
+                words = tokens.mapIndexed { i, token ->
+                    SyncedWord(time = max(0, a.times[i] + offset), word = token, startsNewWord = true)
+                },
+                wordsEndTime = a.endTime + offset
             )
         }
         return lyrics.copy(synced = newLines)
     }
 
+    /** Baut aus Klartext mit KI-Zeiten zeitsynchronen Text. Die erste Wortzeit ist zugleich die Zeilenzeit. */
+    private fun applyPlain(lyrics: Lyrics, plain: List<String>, aligned: List<AlignedLine>, offset: Int): Lyrics {
+        if (aligned.isEmpty()) return lyrics
+        val byIndex = aligned.associateBy { it.index }
+        val result = ArrayList<SyncedLine>()
+        plain.forEachIndexed { index, text ->
+            val a = byIndex[index] ?: return@forEachIndexed
+            val tokens = tokensOf(text)
+            if (tokens.size != a.times.size || tokens.isEmpty()) return@forEachIndexed
+            val times = a.times.map { max(0, it + offset) }
+            result.add(
+                SyncedLine(
+                    time = times.first(),
+                    line = text.trim(),
+                    words = tokens.mapIndexed { i, token -> SyncedWord(times[i], token, true) },
+                    wordsEndTime = a.endTime + offset
+                )
+            )
+        }
+        val sorted = result.sortedBy { it.time }
+        return if (sorted.isEmpty()) lyrics else lyrics.copy(synced = sorted)
+    }
+
     // ------------------------------------------------------------------ Job
 
-    private fun enqueueJob(song: Song, lines: List<SyncedLine>, file: File) {
+    private class Entry(val index: Int, val text: String, val startMs: Int?, val nextMs: Int?)
+
+    private fun enqueueJob(song: Song, entries: List<Entry>, global: Boolean, file: File) {
+        if (entries.isEmpty()) return
         val key = file.name
         if (failedThisSession.contains(key)) return
         if (inFlight.size >= MAX_QUEUE) return
         if (!inFlight.add(key)) return
+        _jobs.update { it + (song.id to AiJobProgress(song.id, 0f, queued = true, etaSeconds = null)) }
         scope.launch {
             try {
                 jobLimiter.withPermit {
-                    runJob(song, lines, file)
+                    runJob(song, entries, global, file)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -305,133 +391,237 @@ class WordAlignmentManager @Inject constructor(
                 _report.value = "Fehler bei \"${song.title}\": ${e.javaClass.simpleName}: ${e.message}"
             } finally {
                 inFlight.remove(key)
+                clearProgress(song.id)
                 _activity.value = null
             }
         }
     }
 
-    private suspend fun runJob(song: Song, lines: List<SyncedLine>, cacheFile: File) {
+    private suspend fun runJob(song: Song, entries: List<Entry>, global: Boolean, cacheFile: File) {
         val t0 = System.currentTimeMillis()
+        jobStart[song.id] = t0
+        setProgress(song.id, 0f)
         _activity.value = "Audio laden: ${song.title}"
         val audio = withContext(Dispatchers.IO) { loadAudio(song) }
         val tAudio = System.currentTimeMillis()
+        setProgress(song.id, 0.12f)
         if (audio.size < TARGET_RATE * 5) error("Audio zu kurz oder nicht lesbar (${audio.size} Samples)")
 
         val vocab = loadVocab()
+        val german = isGerman(entries.map { it.text })
+        val totalFrames = audio.size / SAMPLES_PER_FRAME
         val env = OrtEnvironment.getEnvironment()
-        val emissions = ArrayList<FloatArray>(audio.size / SAMPLES_PER_FRAME + 4)
+
+        // Nur Bereiche mit Text berechnen (Instrumentalteile werden uebersprungen).
+        val audioMs = (audio.size / 16L).toInt()
+        val segments: List<IntArray> = if (global) {
+            listOf(intArrayOf(0, audioMs))
+        } else {
+            mergeSegments(entries, audioMs)
+        }
+        val neededSamples = segments.sumOf { (it[1] - it[0]).toLong() * 16L }.coerceAtLeast(1L)
+        val slots = arrayOfNulls<FloatArray>(totalFrames + 2)
+        var processed = 0L
+
         withContext(Dispatchers.Default) {
             createSession(env).use { session ->
-                var offset = 0
-                while (offset < audio.size) {
-                    ensureActive()
-                    _activity.value = "KI analysiert: ${song.title} (${(offset * 100L / audio.size).toInt()} %)"
-                    val end = min(audio.size, offset + CHUNK_SAMPLES)
-                    val chunk = audio.copyOfRange(offset, end)
-                    if (chunk.size >= MIN_CHUNK_SAMPLES) {
-                        val frames = runModel(env, session, chunk)
-                        // Jedes Fenster ist ein Vielfaches von 320 Samples, daher stimmen die Frame-Positionen.
-                        val expected = offset / SAMPLES_PER_FRAME
-                        while (emissions.size < expected) emissions.add(blankFrame(frames.firstOrNull()?.size ?: 32))
-                        emissions.addAll(frames)
+                for (seg in segments) {
+                    val frameStart = seg[0] / FRAME_MS
+                    var sampleOffset = frameStart * SAMPLES_PER_FRAME
+                    val sampleEnd = min(audio.size, seg[1] * 16)
+                    while (sampleOffset < sampleEnd) {
+                        ensureActive()
+                        _activity.value = "KI analysiert: ${song.title} (${(processed * 100L / neededSamples).toInt()} %)"
+                        setProgress(song.id, 0.12f + 0.8f * (processed.toFloat() / neededSamples))
+                        val end = min(sampleEnd, sampleOffset + CHUNK_SAMPLES)
+                        val chunk = audio.copyOfRange(sampleOffset, end)
+                        if (chunk.size >= MIN_CHUNK_SAMPLES) {
+                            val frames = runModel(env, session, chunk)
+                            val base = sampleOffset / SAMPLES_PER_FRAME
+                            for (k in frames.indices) {
+                                if (base + k < slots.size) slots[base + k] = frames[k]
+                            }
+                        }
+                        processed += (end - sampleOffset)
+                        sampleOffset = end
                     }
-                    offset = end
                 }
             }
         }
         val tModel = System.currentTimeMillis()
-        if (emissions.isEmpty()) error("Modell lieferte keine Ausgabe")
-        val classes = emissions[0].size
+        val classes = slots.firstOrNull { it != null }?.size ?: error("Modell lieferte keine Ausgabe")
         if (BLANK_ID >= classes || vocab.values.any { it >= classes }) {
             error("Vokabular passt nicht zum Modell (Klassen=$classes)")
         }
+        val blank = blankFrame(classes)
+        val emissions: List<FloatArray> = slots.map { it ?: blank }
 
+        setProgress(song.id, 0.93f)
         _activity.value = "Wortzeiten berechnen: ${song.title}"
         val aligned = ArrayList<AlignedLine>()
         var scoreSum = 0f
-        var textLines = 0
-        lines.forEachIndexed { index, line ->
-            val tokens = tokensOf(line.line)
-            if (tokens.isEmpty() || line.line.none { it.isLetter() }) return@forEachIndexed
-            textLines++
-            val next = lines.getOrNull(index + 1)?.time
-            val result = alignLine(emissions, vocab, index, line, tokens, next) ?: return@forEachIndexed
-            aligned.add(result.first)
-            scoreSum += result.second
+        var retried = 0
+        if (global) {
+            val result = alignGlobal(emissions, vocab, entries, german)
+            if (result != null) {
+                aligned.addAll(result.first)
+                scoreSum = result.second * aligned.size
+            }
+        } else {
+            for (entry in entries) {
+                var result = alignWindow(emissions, vocab, entry, german, PRE_MS, POST_MS)
+                if (result == null) {
+                    result = alignWindow(emissions, vocab, entry, german, RETRY_PRE_MS, RETRY_POST_MS)
+                    if (result != null) retried++
+                }
+                if (result != null) {
+                    aligned.add(result.first)
+                    scoreSum += result.second
+                }
+            }
         }
         writeCache(cacheFile, aligned)
         val avg = if (aligned.isEmpty()) 0f else scoreSum / aligned.size
-        _report.value = "Zuletzt: \"${song.title}\" - ${aligned.size} von $textLines Zeilen ausgerichtet, " +
-            "mittlerer Score ${"%.2f".format(avg)} (0 = perfekt). " +
+        _report.value = "Zuletzt: \"${song.title}\" (${if (global) "Text ohne Zeiten" else "Zeilentext"}, " +
+            "${if (german) "Deutsch-Zuordnung" else "Englisch"}) - ${aligned.size} von ${entries.size} Zeilen ausgerichtet" +
+            (if (retried > 0) " ($retried im zweiten Versuch)" else "") +
+            ", mittlerer Score ${"%.2f".format(avg)} (0 = perfekt). " +
             "Dauer: Audio ${(tAudio - t0) / 1000} s, Modell ${(tModel - tAudio) / 1000} s, " +
             "Ausrichtung ${(System.currentTimeMillis() - tModel) / 1000} s."
         _completed.tryEmit(song.id)
     }
 
+    /** Fasst die Textbereiche zu Zeitfenstern zusammen (mit Rand), Ergebnis in Millisekunden. */
+    private fun mergeSegments(entries: List<Entry>, audioMs: Int): List<IntArray> {
+        val raw = entries.mapNotNull { e ->
+            val start = e.startMs ?: return@mapNotNull null
+            val end = min(e.nextMs ?: (start + 10_000), start + MAX_LINE_WINDOW_MS)
+            intArrayOf(max(0, start - RETRY_PRE_MS - 200), min(audioMs, end + RETRY_POST_MS + 200))
+        }.sortedBy { it[0] }
+        val merged = ArrayList<IntArray>()
+        for (r in raw) {
+            val last = merged.lastOrNull()
+            if (last != null && r[0] <= last[1] + 500) {
+                if (r[1] > last[1]) last[1] = r[1]
+            } else merged.add(r.copyOf())
+        }
+        return merged.filter { it[1] > it[0] }
+    }
+
     private fun blankFrame(size: Int): FloatArray = FloatArray(size) { if (it == BLANK_ID) 0f else -20f }
 
-    private fun alignLine(
+    private class LabelSeq(val delimiter: Int?) {
+        val labels = ArrayList<Int>()
+        var wroteAny = false
+        /** Fuegt die Woerter einer Zeile hinzu; liefert erstes/letztes Label je Wort (-1 = ohne Buchstaben). */
+        fun addTokens(tokenLabels: List<IntArray>): Pair<IntArray, IntArray> {
+            val first = IntArray(tokenLabels.size) { -1 }
+            val last = IntArray(tokenLabels.size) { -1 }
+            tokenLabels.forEachIndexed { i, ids ->
+                if (ids.isEmpty()) return@forEachIndexed
+                if (wroteAny && delimiter != null) labels.add(delimiter)
+                first[i] = labels.size
+                ids.forEach { labels.add(it) }
+                last[i] = labels.size - 1
+                wroteAny = true
+            }
+            return Pair(first, last)
+        }
+    }
+
+    private fun alignWindow(
         emissions: List<FloatArray>,
         vocab: Map<Char, Int>,
-        index: Int,
-        line: SyncedLine,
-        tokens: List<String>,
-        nextTime: Int?
+        entry: Entry,
+        german: Boolean,
+        preMs: Int,
+        postMs: Int
     ): Pair<AlignedLine, Float>? {
-        val tokenLabels = tokens.map { labelsOf(it, vocab) }
-        val usable = tokenLabels.count { it.isNotEmpty() }
-        if (usable == 0) return null
-        val delimiter = vocab['|']
-
-        val labels = ArrayList<Int>()
-        val firstLabelOfToken = IntArray(tokens.size) { -1 }
-        val lastLabelOfToken = IntArray(tokens.size) { -1 }
-        var wroteAny = false
-        tokenLabels.forEachIndexed { i, ids ->
-            if (ids.isEmpty()) return@forEachIndexed
-            if (wroteAny && delimiter != null) labels.add(delimiter)
-            firstLabelOfToken[i] = labels.size
-            ids.forEach { labels.add(it) }
-            lastLabelOfToken[i] = labels.size - 1
-            wroteAny = true
-        }
+        val start = entry.startMs ?: return null
+        val nextTime = entry.nextMs
+        val tokens = tokensOf(entry.text)
+        if (tokens.isEmpty()) return null
+        val seq = LabelSeq(vocab['|'])
+        val (firstLabel, lastLabel) = seq.addTokens(tokens.map { labelsOf(it, vocab, german) })
+        val labels = seq.labels
         if (labels.size < 2) return null
 
-        val start = line.time
-        val windowEndMs = min(nextTime ?: (start + 10_000), start + MAX_LINE_WINDOW_MS) + 250
-        val fromFrame = max(0, (start - 300) / FRAME_MS)
+        val windowEndMs = min(nextTime ?: (start + 10_000), start + MAX_LINE_WINDOW_MS) + postMs
+        val fromFrame = max(0, (start - preMs) / FRAME_MS)
         val toFrame = min(emissions.size, windowEndMs / FRAME_MS + 1)
         if (toFrame - fromFrame < labels.size + 2) return null
 
         val result = CtcAligner.align(emissions, fromFrame, toFrame, labels.toIntArray(), BLANK_ID) ?: return null
         if (result.score < MIN_SCORE) return null
 
-        val times = IntArray(tokens.size) { -1 }
-        for (i in tokens.indices) {
-            val first = firstLabelOfToken[i]
-            if (first >= 0) {
-                times[i] = (fromFrame + result.firstFrames[first]) * FRAME_MS - FRAME_MS
-            }
+        val times = wordTimes(tokens.size, firstLabel, result, fromFrame, start)
+        val lastToken = lastLabel.last { it >= 0 }
+        val lastCharEnd = (fromFrame + result.lastFrames[lastToken] + 1) * FRAME_MS
+        val limit = (nextTime ?: Int.MAX_VALUE) - 40
+        var end = lastCharEnd + 350
+        if (end > limit) end = limit
+        if (end < times.last() + 200) end = times.last() + 200
+        return Pair(AlignedLine(entry.index, times, end), result.score)
+    }
+
+    private fun wordTimes(count: Int, firstLabel: IntArray, result: CtcAligner.Result, fromFrame: Int, minStart: Int): IntArray {
+        val times = IntArray(count) { -1 }
+        for (i in 0 until count) {
+            val first = firstLabel[i]
+            if (first >= 0) times[i] = max(0, (fromFrame + result.firstFrames[first]) * FRAME_MS - FRAME_MS)
         }
         // Woerter ohne erkennbare Buchstaben bekommen die Zeit des Vorgaengers.
-        var last = start
+        var last = minStart
         for (i in times.indices) {
             if (times[i] < 0) times[i] = last
             times[i] = max(times[i], last)
-            if (i == 0) times[i] = max(times[i], start)
             last = times[i]
         }
         // Streng aufsteigend machen, damit die Faerbung keine Spruenge bekommt.
         for (i in 1 until times.size) if (times[i] <= times[i - 1]) times[i] = times[i - 1] + 1
+        return times
+    }
 
-        val lastToken = lastLabelOfToken.last { it >= 0 }
-        val lastCharEnd = (fromFrame + result.lastFrames[lastToken] + 1) * FRAME_MS
-        val lastWordStart = times.last()
-        val limit = (nextTime ?: Int.MAX_VALUE) - 40
-        var end = lastCharEnd + 350
-        if (end > limit) end = limit
-        if (end < lastWordStart + 200) end = lastWordStart + 200
-        return Pair(AlignedLine(index, times, end), result.score)
+    /** Ein einziger Durchlauf ueber den ganzen Song fuer Texte ohne Zeiten. */
+    private fun alignGlobal(
+        emissions: List<FloatArray>,
+        vocab: Map<Char, Int>,
+        entries: List<Entry>,
+        german: Boolean
+    ): Pair<List<AlignedLine>, Float>? {
+        val seq = LabelSeq(vocab['|'])
+        class Info(val entry: Entry, val tokens: List<String>, val first: IntArray, val last: IntArray)
+        val infos = ArrayList<Info>()
+        for (entry in entries) {
+            val tokens = tokensOf(entry.text)
+            if (tokens.isEmpty()) continue
+            val (first, last) = seq.addTokens(tokens.map { labelsOf(it, vocab, german) })
+            if (first.all { it < 0 }) continue
+            infos.add(Info(entry, tokens, first, last))
+        }
+        val labels = seq.labels
+        if (labels.size < 10) return null
+        val states = 2L * labels.size + 1
+        if (states * emissions.size > MAX_GLOBAL_CELLS) error("Song zu lang fuer die Ausrichtung ohne Zeitangaben")
+
+        val result = CtcAligner.align(emissions, 0, emissions.size, labels.toIntArray(), BLANK_ID) ?: return null
+        if (result.score < MIN_SCORE_GLOBAL) return null
+
+        val out = ArrayList<AlignedLine>()
+        infos.forEachIndexed { n, info ->
+            val times = wordTimes(info.tokens.size, info.first, result, 0, 0)
+            val lastToken = info.last.last { it >= 0 }
+            val lastCharEnd = (result.lastFrames[lastToken] + 1) * FRAME_MS
+            val nextStart = infos.getOrNull(n + 1)?.let { nx ->
+                val ft = nx.first.first { it >= 0 }
+                max(0, result.firstFrames[ft] * FRAME_MS - FRAME_MS)
+            } ?: Int.MAX_VALUE
+            var end = lastCharEnd + 350
+            if (end > nextStart - 40) end = nextStart - 40
+            if (end < times.last() + 200) end = times.last() + 200
+            out.add(AlignedLine(info.entry.index, times, end))
+        }
+        return Pair(out, result.score)
     }
 
     // ------------------------------------------------------------ Hilfsfunktionen
@@ -439,9 +629,67 @@ class WordAlignmentManager @Inject constructor(
     private fun tokensOf(text: String): List<String> =
         text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
 
-    private fun labelsOf(token: String, vocab: Map<Char, Int>): IntArray {
+    private val germanHints = setOf(
+        "ich", "du", "und", "nicht", "der", "die", "das", "ist", "wir", "mit", "ein", "eine", "mein", "dich",
+        "mich", "sie", "es", "auf", "für", "wie", "was", "wenn", "aber", "noch", "nur", "immer", "dir", "mir",
+        "bin", "hab", "kein", "dein", "uns", "von", "zu", "im", "den", "dem", "auch", "so", "ja", "nein"
+    )
+
+    private fun isGerman(texts: List<String>): Boolean {
+        val words = texts.flatMap { t -> t.lowercase().split(Regex("[^a-zäöüß']+")).filter { it.isNotEmpty() } }
+        if (words.size < 8) return false
+        val hits = words.count { it in germanHints }
+        val umlaut = texts.any { t -> t.any { it in "äöüßÄÖÜ" } }
+        return hits >= max(4, (words.size * 0.12).toInt()) || (umlaut && hits >= 3)
+    }
+
+    /** Naeherung der deutschen Aussprache in englischer Buchstabenschreibung (das Modell kennt Englisch). */
+    private fun germanPhonetic(word: String): String {
+        val w = word.lowercase().filter { it.isLetter() || it == '\'' }
+        val sb = StringBuilder()
+        val vowels = "aeiouäöüy"
+        var i = 0
+        while (i < w.length) {
+            val c = w[i]
+            val prev = w.getOrNull(i - 1)
+            val next = w.getOrNull(i + 1)
+            val rest = w.substring(i)
+            when {
+                rest.startsWith("tsch") -> { sb.append("CH"); i += 4 }
+                rest.startsWith("sch") -> { sb.append("SH"); i += 3 }
+                rest.startsWith("ch") -> { sb.append(if (prev != null && prev in "aou") "K" else "SH"); i += 2 }
+                rest.startsWith("ck") -> { sb.append("K"); i += 2 }
+                rest.startsWith("pf") || rest.startsWith("ph") -> { sb.append("F"); i += 2 }
+                rest.startsWith("qu") -> { sb.append("KV"); i += 2 }
+                rest.startsWith("tz") -> { sb.append("TS"); i += 2 }
+                rest.startsWith("ei") || rest.startsWith("ai") || rest.startsWith("ey") || rest.startsWith("ay") -> { sb.append("AI"); i += 2 }
+                rest.startsWith("eu") || rest.startsWith("äu") -> { sb.append("OI"); i += 2 }
+                rest.startsWith("ie") -> { sb.append("EE"); i += 2 }
+                rest.startsWith("sp") && i == 0 -> { sb.append("SHP"); i += 2 }
+                rest.startsWith("st") && i == 0 -> { sb.append("SHT"); i += 2 }
+                c == 'h' && prev != null && prev in vowels && (next == null || next !in vowels) -> i += 1
+                c == 'ä' || c == 'ö' -> { sb.append("E"); i += 1 }
+                c == 'ü' || c == 'y' -> { sb.append("U"); i += 1 }
+                c == 'ß' -> { sb.append("S"); i += 1 }
+                c == 'z' -> { sb.append("TS"); i += 1 }
+                c == 'w' -> { sb.append("V"); i += 1 }
+                c == 'v' -> { sb.append("F"); i += 1 }
+                c == 'j' -> { sb.append("Y"); i += 1 }
+                c == 'x' -> { sb.append("KS"); i += 1 }
+                c == 's' && next != null && next in vowels && (prev == null || prev in vowels) -> { sb.append("Z"); i += 1 }
+                c == 'd' && next == null -> { sb.append("T"); i += 1 }
+                c == 'b' && next == null -> { sb.append("P"); i += 1 }
+                c == 'g' && next == null -> { sb.append("K"); i += 1 }
+                else -> { sb.append(c.uppercaseChar()); i += 1 }
+            }
+        }
+        return sb.toString()
+    }
+
+    private fun labelsOf(token: String, vocab: Map<Char, Int>, german: Boolean): IntArray {
         val ids = ArrayList<Int>()
-        for (ch in token) {
+        val source = if (german) germanPhonetic(token) else token
+        for (ch in source) {
             val folded: String = when (ch) {
                 'ä', 'Ä' -> "A"
                 'ö', 'Ö', 'ø', 'Ø' -> "O"
@@ -589,7 +837,13 @@ class WordAlignmentManager @Inject constructor(
         private const val CHUNK_SAMPLES = 320_000 // 20 s, Vielfaches von 320
         private const val MIN_CHUNK_SAMPLES = 1_600
         private const val MAX_LINE_WINDOW_MS = 15_000
+        private const val PRE_MS = 300
+        private const val POST_MS = 250
+        private const val RETRY_PRE_MS = 1_500
+        private const val RETRY_POST_MS = 1_500
         private const val MIN_SCORE = -6f
+        private const val MIN_SCORE_GLOBAL = -4.5f
+        private const val MAX_GLOBAL_CELLS = 90_000_000L
         private const val MAX_CACHE_FILES = 300
         private const val MAX_QUEUE = 4
         private const val MAX_AUDIO_BYTES = 80L * 1024 * 1024

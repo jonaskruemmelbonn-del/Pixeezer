@@ -220,6 +220,8 @@ constructor(
         val ANIMATED_LYRICS_BLUR_ENABLED = booleanPreferencesKey("animated_lyrics_blur_enabled")
         val LYRICS_PROVIDER_OVERRIDES = stringPreferencesKey("lyrics_provider_overrides_v1")
         val AUTO_WORD_TIMING_ENABLED = booleanPreferencesKey("auto_word_timing_enabled")
+        val AI_TIMING_OFFSET_MS = androidx.datastore.preferences.core.intPreferencesKey("ai_timing_offset_ms")
+        val AI_PRECOMPUTE_ENABLED = booleanPreferencesKey("ai_precompute_enabled")
         val AI_WORD_ALIGNMENT_ENABLED = booleanPreferencesKey("ai_word_alignment_enabled")
         val PLAYER_COVER_BLUR_ENABLED = booleanPreferencesKey("player_cover_blur_enabled")
         val ANIMATED_LYRICS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("animated_lyrics_blur_strength")
@@ -1523,6 +1525,24 @@ constructor(
     suspend fun setAiWordAlignmentEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.AI_WORD_ALIGNMENT_ENABLED] = enabled
+        }
+    }
+
+    val aiPrecomputeEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.AI_PRECOMPUTE_ENABLED] ?: false }
+
+    suspend fun setAiPrecomputeEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AI_PRECOMPUTE_ENABLED] = enabled
+        }
+    }
+
+    val aiTimingOffsetMsFlow: Flow<Int> = dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.AI_TIMING_OFFSET_MS] ?: 0 }
+
+    suspend fun setAiTimingOffsetMs(offsetMs: Int) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.AI_TIMING_OFFSET_MS] = offsetMs.coerceIn(-500, 500)
         }
     }
 

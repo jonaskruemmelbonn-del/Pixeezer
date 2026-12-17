@@ -649,6 +649,43 @@ fun SettingsCategoryScreen(
                                     onCheckedChange = { settingsViewModel.setAiWordAlignmentEnabled(it) },
                                     leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.secondary) }
                                 )
+                                val aiPrecompute by settingsViewModel.aiPrecomputeEnabled.collectAsStateWithLifecycle()
+                                SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_ai_precompute_title),
+                                    subtitle = stringResource(R.string.setcat_ai_precompute_subtitle),
+                                    checked = aiPrecompute,
+                                    onCheckedChange = { settingsViewModel.setAiPrecomputeEnabled(it) },
+                                    leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.secondary) }
+                                )
+                                val aiOffset by settingsViewModel.aiTimingOffsetMs.collectAsStateWithLifecycle()
+                                val offsetSlider = remember(aiOffset) { androidx.compose.runtime.mutableFloatStateOf(aiOffset.toFloat()) }
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.setcat_ai_offset_title) + ": " +
+                                                stringResource(R.string.setcat_ai_offset_value, offsetSlider.floatValue.toInt()),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        androidx.compose.material3.Slider(
+                                            value = offsetSlider.floatValue,
+                                            onValueChange = { offsetSlider.floatValue = (it / 10f).toInt() * 10f },
+                                            onValueChangeFinished = { settingsViewModel.setAiTimingOffsetMs(offsetSlider.floatValue.toInt()) },
+                                            valueRange = -300f..300f
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.setcat_ai_offset_hint),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -770,6 +807,7 @@ fun SettingsCategoryScreen(
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.KUGOU -> R.string.lyrics_provider_desc_kugou
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.QQMUSIC -> R.string.lyrics_provider_desc_qqmusic
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.SIMPMUSIC -> R.string.lyrics_provider_desc_simpmusic
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.AI_ALIGN -> R.string.lyrics_provider_desc_ai
                                                             else -> R.string.lyrics_provider_desc_deezer
                                                         }
                                                     ),

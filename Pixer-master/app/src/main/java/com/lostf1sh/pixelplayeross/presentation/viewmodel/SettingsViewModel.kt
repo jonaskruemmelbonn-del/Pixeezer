@@ -681,6 +681,28 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val aiPrecomputeEnabled: StateFlow<Boolean> =
+        userPreferencesRepository.aiPrecomputeEnabledFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setAiPrecomputeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setAiPrecomputeEnabled(enabled)
+            com.lostf1sh.pixelplayeross.data.worker.AiPrecomputeWorker.schedule(context, enabled)
+        }
+    }
+
+    val aiTimingOffsetMs: StateFlow<Int> =
+        userPreferencesRepository.aiTimingOffsetMsFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    fun setAiTimingOffsetMs(offsetMs: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setAiTimingOffsetMs(offsetMs)
+            wordAlignmentManager.requestRefresh()
+        }
+    }
+
     fun downloadAiModel() = wordAlignmentManager.downloadModel()
     fun deleteAiModel() = wordAlignmentManager.deleteModel()
     fun inspectAiModel() = wordAlignmentManager.inspectModel()

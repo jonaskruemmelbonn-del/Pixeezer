@@ -48,15 +48,36 @@ class LyricsRepositoryImpl @Inject constructor(
     // Remembers results per song and per settings combination, so replaying a song never asks the servers again.
     private val cache = ConcurrentHashMap<String, CacheEntry>()
 
-    override suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics? =
-        attempt { fetchFromProvider(song, providerId) }?.let { finalizeLyrics(song, it, enqueueAi = false) }
+    override suspend fun getLyricsFromProvider(song: Song, providerId: String): Lyrics? {
+        if (providerId == LyricsProviderId.AI_ALIGN) {
+            // Erster zeilengenauer Text der anderen aktiven Anbieter, mit KI-Wortzeiten.
+            val order = userPreferencesRepository.lyricsProvidersFlow.first()
+                .filter { it.enabled && it.id != LyricsProviderId.AI_ALIGN }
+            for (p in order) {
+                val base = attempt { fetchFromProvider(song, p.id) } ?: continue
+                if (base.synced.isNullOrEmpty()) continue
+                return finalizeLyrics(song, base, enqueueAi = true, forceAi = true)
+            }
+            return null
+        }
+        return attempt { fetchFromProvider(song, providerId) }
+            ?.let { finalizeLyrics(song, it, enqueueAi = false, forceAi = false) }
+    }
+
+    /** Die KI wirkt auf Texte von Anbietern, die in der Liste unterhalb von "KI-Wortzeiten" stehen. */
+    private fun aiRanksAbove(providers: List<com.lostf1sh.pixelplayeross.data.model.LyricsProviderSetting>, source: String?): Boolean {
+        val aiIndex = providers.indexOfFirst { it.id == LyricsProviderId.AI_ALIGN && it.enabled }
+        if (aiIndex < 0) return false
+        val sourceIndex = providers.indexOfFirst { it.id == source }
+        return sourceIndex < 0 || aiIndex < sourceIndex
+    }
 
     /**
      * Setzt KI-Wortzeiten (falls vorhanden bzw. in Berechnung) und danach, wenn aktiv, geschaetzte
      * Wortzeiten fuer alle Zeilen ein, die noch keine Wortzeiten haben.
      */
-    private suspend fun finalizeLyrics(song: Song, lyrics: Lyrics, enqueueAi: Boolean): Lyrics {
-        val enhanced = runCatching { wordAlignmentManager.enhance(song, lyrics, enqueueAi) }.getOrDefault(lyrics)
+    private suspend fun finalizeLyrics(song: Song, lyrics: Lyrics, enqueueAi: Boolean, forceAi: Boolean): Lyrics {
+        val enhanced = runCatching { wordAlignmentManager.enhance(song, lyrics, enqueueAi, forceAi) }.getOrDefault(lyrics)
         return applyAutoWordTiming(enhanced)
     }
 
@@ -97,14 +118,14 @@ class LyricsRepositoryImpl @Inject constructor(
             cache[key]?.let { entry ->
                 val fresh = entry.lyrics != null ||
                     System.currentTimeMillis() - entry.createdAtMs < MISS_CACHE_MS
-                if (fresh) return entry.lyrics?.let { finalizeLyrics(song, it, enqueueAi = true) }
+                if (fresh) return entry.lyrics?.let { finalizeLyrics(song, it, enqueueAi = true, forceAi = aiRanksAbove(providers, it.provider)) }
             }
         }
 
         val lyrics = resolveLyrics(song, providers)
         if (cache.size >= MAX_CACHE_ENTRIES) cache.clear()
         cache[key] = CacheEntry(lyrics, System.currentTimeMillis())
-        return lyrics?.let { finalizeLyrics(song, it, enqueueAi = true) }
+        return lyrics?.let { finalizeLyrics(song, it, enqueueAi = true, forceAi = aiRanksAbove(providers, it.provider)) }
     }
 
     /**

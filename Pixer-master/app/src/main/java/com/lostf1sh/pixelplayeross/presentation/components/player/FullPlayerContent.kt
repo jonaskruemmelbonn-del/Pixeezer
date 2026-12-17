@@ -854,6 +854,7 @@ fun FullPlayerContent(
         }
     }
     val lyricsProviderPickerState by playerViewModel.lyricsProviderPicker.collectAsStateWithLifecycle()
+    val lyricsAiJobs by playerViewModel.lyricsAiJobs.collectAsStateWithLifecycle()
     AnimatedVisibility(
         visible = showLyricsSheet,
         enter = slideInVertically(
@@ -901,6 +902,7 @@ fun FullPlayerContent(
             onRepeatToggle = onRepeatToggle,
             onFavoriteToggle = onFavoriteToggle,
             providerPickerState = lyricsProviderPickerState,
+            aiJobs = lyricsAiJobs,
             onOpenProviderPicker = { playerViewModel.openLyricsProviderPicker() },
             onSelectProvider = { playerViewModel.selectLyricsProvider(it) },
             onDismissProviderPicker = { playerViewModel.closeLyricsProviderPicker() }

@@ -11,4 +11,15 @@
     <string name="setcat_ai_model_inspect">Check model</string>
     <string name="setcat_ai_model_inspecting">Checking …</string>
     <string name="setcat_ai_activity">Working on: %1$s</string>
+    <string name="lyrics_ai_progress_title">KI word timing</string>
+    <string name="lyrics_ai_progress_queued">Waiting in queue</string>
+    <string name="lyrics_ai_progress_running">%1$d %% · %2$s</string>
+    <string name="lyrics_ai_eta_seconds">about %1$d s left</string>
+    <string name="lyrics_ai_eta_minutes">about %1$d min left</string>
+    <string name="lyrics_ai_eta_unknown">Estimating time …</string>
+    <string name="setcat_ai_offset_title">AI timing offset</string>
+    <string name="setcat_ai_offset_value">%1$d ms</string>
+    <string name="setcat_ai_offset_hint">Shifts all AI word timings (negative = earlier). If a song has no timed lyrics, the AI creates them from the plain text.</string>
+    <string name="setcat_ai_precompute_title">Precompute favorites</string>
+    <string name="setcat_ai_precompute_subtitle">Calculates AI word timings for your favorites in the background, only while charging on Wi-Fi.</string>
 </resources>

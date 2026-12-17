@@ -320,27 +320,37 @@ fun rememberSmoothPlaybackPosition(sampleMs: Long, isPlaying: Boolean): State<Lo
 
     LaunchedEffect(sampleMs) {
         val now = SystemClock.elapsedRealtime()
-        val estimate = if (playingState.value) anchor.positionMs + (now - anchor.timeMs) else anchor.positionMs
-        // Kleine Rueckwaerts-Korrekturen ignorieren wir, damit nichts zuckt; echte Spruenge gelten sofort.
-        if (!playingState.value || sampleMs > estimate || estimate - sampleMs > 150L) {
+        if (!playingState.value) {
             anchor.positionMs = sampleMs
             anchor.timeMs = now
             smooth.longValue = sampleMs
+            return@LaunchedEffect
+        }
+        val estimate = anchor.positionMs + (now - anchor.timeMs).coerceIn(0L, 3_000L)
+        val diff = sampleMs - estimate
+        if (kotlin.math.abs(diff) > 400L) {
+            // Echter Sprung (Seek, Songwechsel): sofort uebernehmen.
+            anchor.positionMs = sampleMs
+            anchor.timeMs = now
+            smooth.longValue = sampleMs
+        } else {
+            // Kleine Abweichung: sanft zur gemeldeten Position ziehen. Der Anker wird bei jeder
+            // Messung neu gesetzt, damit die Schaetzung nie einfriert.
+            anchor.positionMs = estimate + diff / 2
+            anchor.timeMs = now
         }
     }
 
     LaunchedEffect(isPlaying) {
-        if (!isPlaying) {
-            anchor.positionMs = smooth.longValue
-            anchor.timeMs = SystemClock.elapsedRealtime()
-            return@LaunchedEffect
-        }
         anchor.positionMs = smooth.longValue
         anchor.timeMs = SystemClock.elapsedRealtime()
+        if (!isPlaying) return@LaunchedEffect
         while (true) {
             androidx.compose.runtime.withFrameNanos { }
-            val elapsed = SystemClock.elapsedRealtime() - anchor.timeMs
-            smooth.longValue = anchor.positionMs + elapsed.coerceAtMost(1_500L)
+            val elapsed = (SystemClock.elapsedRealtime() - anchor.timeMs).coerceIn(0L, 3_000L)
+            val value = anchor.positionMs + elapsed
+            // Nie rueckwaerts laufen (kleine Korrekturen werden einfach abgewartet).
+            if (value > smooth.longValue) smooth.longValue = value
         }
     }
     return smooth
