@@ -43,6 +43,7 @@ class LyricsRepositoryImpl @Inject constructor(
     private val amllClient: com.lostf1sh.pixelplayeross.data.network.lyrics.AmllLyricsClient,
     private val lrcRedClient: com.lostf1sh.pixelplayeross.data.network.lyrics.LrcRedLyricsClient,
     private val unisonClient: com.lostf1sh.pixelplayeross.data.network.lyrics.UnisonLyricsClient,
+    private val paxsenixClient: com.lostf1sh.pixelplayeross.data.network.lyrics.PaxsenixLyricsClient,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val wordAlignmentManager: com.lostf1sh.pixelplayeross.data.ai.WordAlignmentManager
 ) : LyricsRepository {
@@ -179,6 +180,7 @@ class LyricsRepositoryImpl @Inject constructor(
         LyricsProviderId.AMLL -> fetchStructured(song, id) { t, a, _, d -> amllClient.fetch(t, a, d) }
         LyricsProviderId.LRCRED -> fetchStructured(song, id) { t, a, album, d -> lrcRedClient.fetch(t, a, album, d) }
         LyricsProviderId.UNISON -> fetchStructured(song, id) { t, a, album, d -> unisonClient.fetch(t, a, album, d) }
+        LyricsProviderId.PAXSENIX -> fetchStructured(song, id) { t, a, album, d -> paxsenixClient.fetch(t, a, album, d) }
         else -> null
     }
 

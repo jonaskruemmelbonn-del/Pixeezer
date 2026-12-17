@@ -12,9 +12,10 @@ object LyricsProviderId {
     const val AMLL = "AMLL"
     const val LRCRED = "LRCRED"
     const val UNISON = "UNISON"
+    const val PAXSENIX = "PAXSENIX"
     /** Kein Textanbieter: nimmt zeilengenauen Text und berechnet die Wortzeiten per KI auf dem Geraet. */
     const val AI_ALIGN = "AI_ALIGN"
-    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE, KUGOU, QQMUSIC, SIMPMUSIC, LYRICSPLUS, AMLL, LRCRED, UNISON, AI_ALIGN)
+    val ALL = listOf(BETTERLYRICS, DEEZER, LRCLIB, NETEASE, KUGOU, QQMUSIC, SIMPMUSIC, LYRICSPLUS, AMLL, LRCRED, UNISON, PAXSENIX, AI_ALIGN)
 }
 
 data class LyricsProviderSetting(val id: String, val enabled: Boolean)
@@ -54,6 +55,7 @@ object LyricsProviders {
         LyricsProviderId.AMLL -> "AMLL"
         LyricsProviderId.LRCRED -> "LrcRed"
         LyricsProviderId.UNISON -> "Unison"
+        LyricsProviderId.PAXSENIX -> "Paxsenix"
         else -> "Deezer"
     }
 
@@ -68,6 +70,7 @@ object LyricsProviders {
         LyricsProviderId.AMLL -> "https://amll.dev"
         LyricsProviderId.LRCRED -> "https://lrc.red"
         LyricsProviderId.UNISON -> "https://unison.boidu.dev"
+        LyricsProviderId.PAXSENIX -> "https://paxsenix.org"
         LyricsProviderId.AI_ALIGN -> "https://huggingface.co/facebook/wav2vec2-base-960h"
         else -> "https://deezer.com"
     }

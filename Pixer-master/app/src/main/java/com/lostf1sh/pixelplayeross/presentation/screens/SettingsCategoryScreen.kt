@@ -812,6 +812,7 @@ fun SettingsCategoryScreen(
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.AMLL -> R.string.lyrics_provider_desc_amll
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.LRCRED -> R.string.lyrics_provider_desc_lrcred
                                                             com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.UNISON -> R.string.lyrics_provider_desc_unison
+                                                            com.lostf1sh.pixelplayeross.data.model.LyricsProviderId.PAXSENIX -> R.string.lyrics_provider_desc_paxsenix
                                                             else -> R.string.lyrics_provider_desc_deezer
                                                         }
                                                     ),

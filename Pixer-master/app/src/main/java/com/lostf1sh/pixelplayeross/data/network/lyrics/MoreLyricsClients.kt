@@ -231,3 +231,105 @@ class UnisonLyricsClient @Inject constructor(@FastOkHttpClient okHttpClient: OkH
         lyrics?.takeIf { !it.synced.isNullOrEmpty() }?.copy(areFromRemote = true)
     }
 }
+
+/**
+ * Paxsenix (lyrics.paxsenix.org): Apple-Music-Texte, oft mit Silben-/Wortzeiten.
+ * Der Song wird zuerst ueber die oeffentliche iTunes-Suche gefunden, dann wird die Apple-ID abgefragt.
+ */
+@Singleton
+class PaxsenixLyricsClient @Inject constructor(@FastOkHttpClient okHttpClient: OkHttpClient) {
+    private val client = LyricsClientSupport.http(okHttpClient)
+
+    private class Hit(val id: String, val score: Int)
+
+    suspend fun fetch(title: String, artist: String, album: String?, durationSec: Int): Lyrics? = withContext(Dispatchers.IO) {
+        if (title.isBlank() || artist.isBlank()) return@withContext null
+        val hits = search("$title $artist", title, artist, durationSec).ifEmpty { search(title, title, artist, durationSec) }
+        var best: Lyrics? = null
+        var bestQuality = 0
+        for (hit in hits.take(4)) {
+            val lyrics = lyricsFor(hit.id) ?: continue
+            val synced = lyrics.synced ?: continue
+            if (synced.isEmpty()) continue
+            val quality = if (synced.any { !it.words.isNullOrEmpty() }) 2 else 1
+            if (quality > bestQuality) { best = lyrics; bestQuality = quality }
+            if (quality == 2) break
+        }
+        best?.copy(areFromRemote = true)
+    }
+
+    private fun search(term: String, title: String, artist: String, durationSec: Int): List<Hit> {
+        val url = "https://itunes.apple.com/search".toHttpUrl().newBuilder()
+            .addQueryParameter("term", term)
+            .addQueryParameter("media", "music")
+            .addQueryParameter("entity", "song")
+            .addQueryParameter("limit", "25")
+            .build().toString()
+        val root = LyricsClientSupport.json(LyricsClientSupport.get(client, url))?.takeIf { it.isJsonObject }?.asJsonObject
+            ?: return emptyList()
+        val results = root.get("results")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+        val hits = ArrayList<Hit>()
+        for (el in results) {
+            val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+            val id = o.get("trackId")?.takeIf { it.isJsonPrimitive }?.asString ?: continue
+            val dur = o.get("trackTimeMillis")?.takeIf { it.isJsonPrimitive }?.asLong?.div(1000)?.toInt()
+            val score = LyricsClientSupport.matchScore(
+                title, artist, durationSec,
+                o.get("trackName")?.takeIf { it.isJsonPrimitive }?.asString,
+                o.get("artistName")?.takeIf { it.isJsonPrimitive }?.asString,
+                dur
+            ) ?: continue
+            hits.add(Hit(id, score))
+        }
+        return hits.sortedBy { it.score }
+    }
+
+    private fun lyricsFor(id: String): Lyrics? {
+        val url = "https://lyrics.paxsenix.org/apple-music/lyrics".toHttpUrl().newBuilder().addQueryParameter("id", id).build().toString()
+        val root = LyricsClientSupport.json(LyricsClientSupport.get(client, url))?.takeIf { it.isJsonObject }?.asJsonObject
+            ?: return null
+        root.get("ttmlContent")?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() }?.let { ttml ->
+            val parsed = runCatching { TtmlLyricsParser.parse(ttml) }.getOrNull()
+            if (parsed != null && !parsed.synced.isNullOrEmpty()) return parsed
+        }
+        val content = root.get("content")?.takeIf { it.isJsonArray }?.asJsonArray
+        if (content != null && content.size() > 0) {
+            val out = ArrayList<SyncedLine>()
+            for (el in content) {
+                val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                if (o.get("background")?.takeIf { it.isJsonPrimitive }?.asBoolean == true) continue
+                val parts = o.get("text")?.takeIf { it.isJsonArray }?.asJsonArray ?: continue
+                val items = ArrayList<Triple<Int, String, Boolean>>() // Zeit, Text, "haengt am naechsten"
+                for (p in parts) {
+                    val po = p.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                    val text = po.get("text")?.takeIf { it.isJsonPrimitive }?.asString ?: continue
+                    if (text.isBlank()) continue
+                    val t = po.get("timestamp")?.takeIf { it.isJsonPrimitive }?.asLong?.toInt() ?: continue
+                    items.add(Triple(t, text.trim(), po.get("part")?.takeIf { it.isJsonPrimitive }?.asBoolean == true))
+                }
+                if (items.isEmpty()) continue
+                val lineTime = o.get("timestamp")?.takeIf { it.isJsonPrimitive }?.asLong?.toInt() ?: items.first().first
+                val isSyllable = root.get("type")?.takeIf { it.isJsonPrimitive }?.asString.equals("Syllable", ignoreCase = true)
+                if (isSyllable) {
+                    val words = items.mapIndexed { i, (t, text, _) ->
+                        SyncedWord(time = t, word = text, startsNewWord = i == 0 || !items[i - 1].third)
+                    }
+                    val lineText = buildString {
+                        words.forEachIndexed { i, w -> if (i > 0 && w.startsNewWord) append(' '); append(w.word) }
+                    }
+                    out.add(SyncedLine(time = items.first().first, line = lineText, words = words))
+                } else {
+                    out.add(SyncedLine(time = lineTime, line = items.joinToString(" ") { it.second }))
+                }
+            }
+            val sorted = out.sortedBy { it.time }
+            if (sorted.isNotEmpty()) return Lyrics(synced = sorted, areFromRemote = true)
+        }
+        for (key in listOf("elrcMultiPerson", "elrc")) {
+            val text = root.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() } ?: continue
+            val parsed = runCatching { LyricsUtils.parseLyrics(text) }.getOrNull()
+            if (parsed != null && !parsed.synced.isNullOrEmpty()) return parsed
+        }
+        return null
+    }
+}
